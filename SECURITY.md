@@ -1,7 +1,9 @@
 # Security and privacy
 
-Report security issues privately to the repository maintainer (use GitHub private vulnerability reporting if enabled). Avoid putting exploit details or credentials in public issues.
+Report security issues privately to the repository maintainer through GitHub private vulnerability reporting when available. Keep credentials and account identifiers out of public issues and diagnostic output.
 
-The app stores settings and cached public events in `%LOCALAPPDATA%\ResetWatch`. The ntfy topic is stored locally in plain text, so do not share your configuration file. Public ntfy topics are not authenticated; anyone with the topic can read or publish to it. Use HTTPS for remote ntfy servers. The app supports unauthenticated ntfy endpoints only. No AI account login or API key is needed.
+ResetWatch reads public reset trackers and announcement feeds. Source operators can observe outgoing requests and IP addresses. Mobile alerts send public event content and links to the configured ntfy server. ResetWatch requires no AI account credentials and contains no telemetry or advertising.
 
-ResetWatch queries third-party public feeds, which can observe your IP address and requests. Phone alerts, if enabled, send public announcement text and links to the configured ntfy server. No app-specific telemetry is implemented. The Windows executable is unsigned; build from source or compare the downloaded archive's SHA-256 digest with the release checksum if desired. A checksum does not establish publisher identity.
+Linux stores settings and announcement history in private XDG directories. For authenticated ntfy, use an HTTPS server and an access token in a separate private file. Public ntfy topics are secret subscription addresses. Keep Linux configuration, Windows `%LOCALAPPDATA%\ResetWatch` files, token files, and exported device settings private. See the [configuration guide](docs/configuration.md).
+
+Release archives include SHA-256 checksums. A checksum verifies archive bytes against the published manifest. Verify the download origin independently. Windows binaries are unsigned.

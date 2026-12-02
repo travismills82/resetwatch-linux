@@ -1,48 +1,130 @@
-name: Release
+name: Manual release
+
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version (vMAJOR.MINOR.PATCH)
+        required: true
+        type: string
+      prerelease:
+        description: Mark the GitHub release a prerelease
+        default: true
+        type: boolean
+      linux_amd64:
+        description: Build Linux AMD64
+        default: true
+        type: boolean
+      linux_arm64:
+        description: Build Linux ARM64
+        default: true
+        type: boolean
+      windows_amd64:
+        description: Build Windows AMD64
+        default: true
+        type: boolean
+      debian:
+        description: Build Debian packages
+        default: true
+        type: boolean
+      appimage:
+        description: Build the x86_64 AppImage
+        default: true
+        type: boolean
+      headless:
+        description: Build headless Linux archives
+        default: true
+        type: boolean
+      publish:
+        description: Publish GitHub release after validation (owner approval required for first Linux release)
+        default: false
+        type: boolean
+
 permissions:
   contents: read
+
+concurrency:
+  group: resetwatch-release-${{ inputs.version }}
+  cancel-in-progress: false
+
 jobs:
-  release:
-    runs-on: windows-latest
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  package:
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version: '1.27.4'
+      - name: Install package validation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends appstream desktop-file-utils
+      - name: Build and validate selected packages
+        env:
+          VERSION: ${{ inputs.version }}
+          LINUX_AMD64: ${{ inputs.linux_amd64 }}
+          LINUX_ARM64: ${{ inputs.linux_arm64 }}
+          WINDOWS_AMD64: ${{ inputs.windows_amd64 }}
+          DEBIAN: ${{ inputs.debian }}
+          APPIMAGE: ${{ inputs.appimage }}
+          HEADLESS: ${{ inputs.headless }}
+        run: |
+          targets=()
+          [[ "$LINUX_AMD64" != true ]] || targets+=(linux-amd64)
+          [[ "$LINUX_ARM64" != true ]] || targets+=(linux-arm64)
+          [[ "$WINDOWS_AMD64" != true ]] || targets+=(windows-amd64)
+          [[ "$DEBIAN" != true ]] || targets+=(deb)
+          [[ "$APPIMAGE" != true ]] || targets+=(appimage)
+          [[ "$HEADLESS" != true ]] || targets+=(headless)
+          scripts/package.sh "$VERSION" "${targets[@]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: resetwatch-release
+          path: dist/${{ inputs.version }}/
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    if: inputs.publish
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          persist-credentials: false
-      - uses: actions/setup-go@v6
-        with:
-          go-version: stable
-          cache: false
-      - name: Test
-        run: go test -count=1 -v ./...
-      - name: Build and package
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $tag = $env:GITHUB_REF_NAME
-          if ($tag -notmatch '^v\d+\.\d+\.\d+$') { throw 'Expected a vMAJOR.MINOR.PATCH tag.' }
-          $source = Get-Content core.go -Raw
-          if (-not $source.Contains('const version = "' + $tag.Substring(1) + '"')) { throw 'Tag must match the version in core.go.' }
-          $env:CGO_ENABLED = '0'
-          $env:GOOS = 'windows'
-          $env:GOARCH = 'amd64'
-          New-Item -ItemType Directory -Force dist/package | Out-Null
-          go build -trimpath -ldflags '-H windowsgui -s -w' -o dist/package/ResetWatch.exe .
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Copy-Item -Path README.md,LICENSE -Destination dist/package
-          $archive = "ResetWatch-$tag-win-x64.zip"
-          Compress-Archive -Path dist/package/* -DestinationPath "dist/$archive" -Force
-          $hash = (Get-FileHash "dist/$archive" -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  $archive" | Set-Content -Encoding ascii dist/SHA256SUMS.txt
-      - name: Publish release
-        shell: pwsh
+          name: resetwatch-release
+          path: dist
+      - name: Verify candidate and publish a new release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          PRERELEASE: ${{ inputs.prerelease }}
+          TESTED_COMMIT: ${{ github.sha }}
         run: |
-          $tag = $env:GITHUB_REF_NAME
-          gh release create "$tag" "dist/ResetWatch-$tag-win-x64.zip" "dist/SHA256SUMS.txt" --verify-tag --title "ResetWatch $tag" --generate-notes
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          [[ "$VERSION" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          (cd dist && sha256sum --check --strict SHA256SUMS)
+          if result=$(gh api "repos/$GH_REPO/releases/tags/$VERSION" 2>&1); then
+            echo 'A release for this version already exists.' >&2
+            exit 1
+          elif [[ "$result" != *'(HTTP 404)'* ]]; then
+            printf '%s\n' "$result" >&2
+            exit 1
+          fi
+          # Creating a ref is atomic and fails if the tag already exists.
+          gh api --method POST "repos/$GH_REPO/git/refs" \
+            -f ref="refs/tags/$VERSION" -f sha="$TESTED_COMMIT" --silent
+          options=()
+          [[ "$PRERELEASE" != true ]] || options+=(--prerelease)
+          gh release create "$VERSION" dist/ResetWatch-* dist/SHA256SUMS dist/RELEASE_NOTES.md \
+            --verify-tag --title "ResetWatch $VERSION" --notes-file dist/RELEASE_NOTES.md "${options[@]}"

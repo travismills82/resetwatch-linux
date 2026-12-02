@@ -1,20 +1,51 @@
-# Publishing a release
+# Build and publish ResetWatch
 
-The repository contains source code rather than checked-in executables. CI tests on Linux and Windows. The release workflow builds and tests on a GitHub-hosted Windows runner, creates a portable ZIP and a SHA-256 checksum file, and publishes both to GitHub Releases.
+Run [CI](../.github/workflows/ci.yml), review the validation report, and
+complete the [Windows smoke-test checklist](windows-smoke-test.md).
+Update the changelog and review release notes and checksums. Wait for the
+repository owner's hands-on approval before publishing the first Linux
+release.
 
-Before publishing, run the [Windows smoke-test checklist](windows-smoke-test.md), verify feed endpoints, update the version constant in `core.go` and update `CHANGELOG.md`. The first public version is `v1.0.1`.
+## Build packages locally
+
+Use Linux x86_64 and Go 1.27.1 or later. Install Bash, binutils, ca-certificates,
+curl, desktop-file-utils, dpkg, file, Git, tar, gzip, xz, zip and unzip.
+The builder uses the Go module checksums and verifies SHA-256 pins for
+AppImage build inputs. Linux builds use a CGO-disabled toolchain and load
+GTK4 dynamically for the desktop app. Packages require no Go compiler on
+the target system.
 
 ```sh
-git tag -a v1.0.1 -m "Release v1.0.1"
-git push origin v1.0.1
+scripts/package.sh v1.1.0 linux-amd64 linux-arm64 windows-amd64 deb appimage headless
+scripts/validate-packages.sh v1.1.0 dist/v1.1.0 \
+  linux-amd64 linux-arm64 windows-amd64 deb appimage headless
 ```
 
-Check the Actions tab for the Release workflow. Once successful, the ZIP and checksum will be available from the Releases page. If repository policy blocks release creation, review the workflow permissions under Settings → Actions. The workflow uses the built-in GitHub token; no personal access token is required.
+The local build writes to a new `dist/v1.1.0` directory. Set
+`RESETWATCH_DIST_DIR` to choose a different new directory. Pass fewer
+targets to build a subset. Linux architecture selections include portable
+desktop archives. Debian and headless options apply to the selected Linux
+architectures. The AppImage option requires x86_64.
+See the [installation guide](installation.md) for download verification,
+installation and uninstallation.
 
-To verify a downloaded ZIP in PowerShell:
+## Manually run a GitHub build
 
-```powershell
-Get-FileHash .\ResetWatch-v1.0.1-win-x64.zip -Algorithm SHA256
-```
+Open **Actions → Manual release → Run workflow** and choose the validated
+ref. Enter a release version in `vMAJOR.MINOR.PATCH` format and select the
+target architectures and package formats. The prerelease input controls
+the release designation when publishing.
 
-Compare the output with `SHA256SUMS.txt` from the same release. The binary is unsigned. The workflow does not perform interactive GUI tests. Never commit local `config.json`, `state.json` or ntfy topics.
+Leave **Publish GitHub release** unchecked to run mandatory CI checks,
+validate packages, and upload the build outputs to the Actions run as a
+downloadable artifact. Each build includes `SHA256SUMS` and
+`RELEASE_NOTES.md`. Notes use the changelog and the commits since the most
+recent version tag in the selected ref's history.
+
+After the owner has approved the candidate for public release, rerun with
+the approved ref, version, targets and **Publish GitHub release** selected.
+The publishing job checks for the tag and release, allocates the new tag
+atomically on the tested commit and uploads the validated files. A failed
+attempt can leave its newly allocated tag in place. Investigate the failure
+before manually removing a tag or allocating another version. A push,
+including a tag push, only triggers CI.

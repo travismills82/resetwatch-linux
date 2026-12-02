@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ResetWatch
+Comment=Start ResetWatch when you sign in
+Exec=resetwatch --background
+TryExec=resetwatch
+Icon=io.github.travismills82.ResetWatch
+Terminal=false

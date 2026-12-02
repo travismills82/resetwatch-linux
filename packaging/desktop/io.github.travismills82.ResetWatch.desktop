@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=ResetWatch
+Comment=Monitor public Codex and Claude announcements
+Exec=resetwatch
+TryExec=resetwatch
+Icon=io.github.travismills82.ResetWatch
+Terminal=false
+StartupNotify=true
+StartupWMClass=io.github.travismills82.ResetWatch
+Categories=Network;Monitor;
+Keywords=Codex;Claude;OpenAI;Anthropic;notifications;

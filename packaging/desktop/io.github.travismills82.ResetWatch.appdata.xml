@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.travismills82.ResetWatch</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>ResetWatch</name>
+  <summary>Monitor public Codex and Claude announcements</summary>
+  <developer id="io.github.travismills82">
+    <name>ResetWatch contributors</name>
+  </developer>
+  <description>
+    <p>Browse public reset announcements, usage limit changes, and company and model news in a native desktop dashboard.</p>
+    <p>Track publicly announced reset times and banked reset expiries. Receive optional desktop alerts and mobile notifications through ntfy.</p>
+  </description>
+  <url type="homepage">https://github.com/travismills82/resetwatch-linux</url>
+  <url type="bugtracker">https://github.com/travismills82/resetwatch-linux/issues</url>
+  <launchable type="desktop-id">io.github.travismills82.ResetWatch.desktop</launchable>
+  <provides>
+    <binary>resetwatch</binary>
+  </provides>
+  <content_rating type="oars-1.1"/>
+</component>

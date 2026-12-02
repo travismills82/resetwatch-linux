@@ -1,6 +1,13 @@
 # Manual Windows smoke test
 
-Run on Windows 11 x64 before publishing a release. These are manual checks, not claims that the GUI has already been tested.
+Run on Windows 11 x64 before publishing a release. CI exercises the native
+dashboard launch, settings toggle, second launch and Quit command in an
+isolated profile. Use this checklist for a full interactive review. Run
+the CI smoke directly on Windows with PowerShell 7 and an active desktop.
+
+```powershell
+./scripts/windows-smoke-test.ps1 -Executable .\ResetWatch.exe
+```
 
 - [ ] Launch the EXE from a normal user account; verify the window and controls display correctly.
 - [ ] Confirm initial sync populates both reset histories and source status without sending historical alerts (expiry reminders may still be sent).
