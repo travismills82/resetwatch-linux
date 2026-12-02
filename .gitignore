@@ -3,10 +3,17 @@
 *.test
 *.zip
 /dist/
+/resetwatch
+/squashfs-root/
 /coverage.out
 # Local data and credentials
 config.json
 state.json
+state.json.previous
+state.json.corrupt-*
+ntfy-token
+monitor.lock
+monitor.sock
 *.tmp
 .env
 .env.*

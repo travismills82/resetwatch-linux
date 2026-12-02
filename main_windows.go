@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"runtime"
@@ -17,6 +18,7 @@ import (
 
 var user = syscall.NewLazyDLL("user32.dll")
 var kernel = syscall.NewLazyDLL("kernel32.dll")
+var ntdll = syscall.NewLazyDLL("ntdll.dll")
 var shell = syscall.NewLazyDLL("shell32.dll")
 var gdi = syscall.NewLazyDLL("gdi32.dll")
 var adv = syscall.NewLazyDLL("advapi32.dll")
@@ -131,6 +133,7 @@ var cfg Config
 var state State
 var shown []Event
 var busy bool
+var windowsMonitor = newMonitor()
 var lastAttempt time.Time
 var statuses = map[string]string{}
 var results = make(chan []FeedResult, 1)
@@ -317,11 +320,11 @@ func render() {
 		case 2:
 			ok = e.Kind == "Banked reset"
 		case 3:
-			ok = e.Kind == "Upcoming reset"
+			ok = e.Kind == "Upcoming reset" || e.Kind == "Reset forecast"
 		case 4:
 			ok = e.Kind == "Announcement" || e.Kind == "Limit change"
 		case 5:
-			ok = e.Kind == "Company news"
+			ok = isNews(e)
 		case 6:
 			ok = e.Provider == "Codex" || e.Provider == "OpenAI"
 		case 7:
@@ -392,8 +395,11 @@ func begin() {
 	lastAttempt = time.Now()
 	status()
 	c := cfg
-	full := !state.Initialized["Codex"] || time.Since(state.Last["Codex"]) > 24*time.Hour
-	go func() { r := fetchAll(c, full); results <- r; call(user, "PostMessageW", hwnd, wmResult, 0, 0) }()
+	snapshot, started := state, lastAttempt
+	go func() {
+		results <- windowsMonitor.poll(context.Background(), c, snapshot, started.UTC())
+		call(user, "PostMessageW", hwnd, wmResult, 0, 0)
+	}()
 }
 func persist() {
 	if e := save("state.json", state); e != nil {
@@ -406,20 +412,17 @@ func finish() {
 	r := <-results
 	busy = false
 	now := time.Now()
-	var alerts []Event
 	for _, x := range r {
 		if x.Err != nil {
 			statuses[x.Name] = x.Err.Error()
 		} else {
 			statuses[x.Name] = "OK " + now.Format("15:04")
-			alerts = append(alerts, state.apply(x, cfg, now)...)
 		}
 	}
-	alerts = append(alerts, state.reminders(cfg, now)...)
+	alerts := applyPoll(&state, cfg, r, now)
 	persist()
 	render()
 	status()
-	sort.Slice(alerts, func(i, j int) bool { return alerts[i].Date.Before(alerts[j].Date) })
 	notifyEvents(alerts)
 }
 func trayData() notify {
@@ -557,7 +560,10 @@ func copyTopic() {
 		call(kernel, "GlobalFree", m)
 		return
 	}
-	copy(unsafe.Slice((*uint16)(unsafe.Pointer(p)), len(b)), b)
+	if len(b) != 0 {
+		call(ntdll, "RtlMoveMemory", p, ptr(&b[0]), uintptr(len(b)*2))
+		runtime.KeepAlive(b)
+	}
 	call(kernel, "GlobalUnlock", m)
 	if call(user, "SetClipboardData", 13, m) == 0 {
 		call(kernel, "GlobalFree", m)
@@ -601,9 +607,10 @@ func wnd(h uintptr, m uint32, a, b uintptr) uintptr {
 		}
 	case 0x24: // WM_GETMINMAXINFO
 		if b != 0 {
-			p := (*[10]int32)(unsafe.Pointer(b))
-			p[6] = 780
-			p[7] = 650
+			// MINMAXINFO has three POINTs before ptMinTrackSize.
+			minTrackSize := point{X: 780, Y: 650}
+			call(ntdll, "RtlMoveMemory", b+3*unsafe.Sizeof(point{}), ptr(&minTrackSize), unsafe.Sizeof(minTrackSize))
+			runtime.KeepAlive(&minTrackSize)
 		}
 		return 0
 	case wmClose:
@@ -619,7 +626,7 @@ func wnd(h uintptr, m uint32, a, b uintptr) uintptr {
 		call(user, "PostQuitMessage", 0)
 		return 0
 	case wmTimer:
-		if !busy && time.Since(lastAttempt) >= time.Duration(cfg.Interval)*time.Second {
+		if !busy && time.Since(lastAttempt) >= pollInterval(cfg) {
 			begin()
 		}
 		return 0
@@ -729,9 +736,7 @@ func main() {
 	}
 	state = newState()
 	load("state.json", &state)
-	if state.Events == nil || state.Seen == nil || state.Initialized == nil || state.Last == nil {
-		state = newState()
-	}
+	state.normalize()
 	if e := save("config.json", cfg); e != nil {
 		statuses["Storage"] = e.Error()
 	}
