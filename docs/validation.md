@@ -21,10 +21,10 @@ executables cross-compiled from the exported baseline.
 - [x] Exercise all public sources using a separate opt-in live test.
 - [x] Build and inspect Linux AMD64/ARM64 and Windows x64 artifacts.
 - [x] Exercise Ubuntu GNOME Wayland and X11/Xwayland and Debian/Ubuntu package lifecycle.
-- [ ] Qualify Android notification receipt on the owner's phone.
+- [x] Confirm Android ntfy notification receipt on the owner's phone.
 - [ ] Qualify Windows interactive behavior on a user's Windows system.
 - [ ] Qualify physical resume and reboot behavior when authorized.
-- [ ] Obtain owner approval before the first public Linux release.
+- [x] Obtain owner approval for the first public Linux release.
 
 ## Local automation
 
@@ -63,6 +63,12 @@ GTK instance. The tray could show, hide and restore the dashboard. Closing or
 terminating the dashboard left the standalone monitor active. Desktop test
 delivery returned success from GNOME's freedesktop notification daemon.
 
+The redesigned dashboard rendered live public data on GNOME Wayland. Under
+Xvfb, the dark and light palettes rendered at the reference window size.
+Activating a recent announcement through GTK accessibility controls opened its
+matching entry in History. The estimated Codex tracker time remained labeled
+as an estimate.
+
 The isolated systemd user unit completed scheduled checks, rejected a second
 monitor, stopped cleanly, and preserved settings and public history through
 restart. SIGHUP applied changed settings without changing the PID. A separate
@@ -91,9 +97,15 @@ history hashes survived upgrade and removal. The desktop launcher, icon and
 user service were present. GTK startup worked under Xvfb. The AMD64 AppImage
 started its CLI in both FUSE and extract-and-run modes.
 
-Linux ARM64 passed cross-compilation and headless smoke testing under QEMU
-user-mode emulation. Native ARM64 desktop hardware and desktop environments
-outside those listed above still need testing. The Windows binary is unsigned.
+Linux ARM64 passed cross-compilation and CLI startup checks under QEMU
+user-mode emulation. Hosted Windows x64 CI exercised dashboard startup,
+settings, single-instance activation, and GUI exit. Native ARM64 desktop
+hardware and desktop environments outside those listed above still need
+testing. The Windows binary is unsigned.
+
+On December 2, 2026, the packaged AMD64 headless build from commit
+`cfc154d12ba9ac3a94ee735a59d99ad1c5ace517` sent an ntfy test notification.
+The owner confirmed receipt on their Android phone.
 
 Physical suspend, reboot and iOS receipt were outside this test. No lingering
 or host startup settings were changed. The release workflow requires a manual

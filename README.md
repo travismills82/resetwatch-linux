@@ -4,20 +4,35 @@ ResetWatch follows public Codex and Claude usage-reset announcements, banked res
 
 The project is an MIT-licensed fork of Simon Hirst's [ResetWatch](https://github.com/simon-hirst/resetwatch), based on upstream commit [ad15577](https://github.com/simon-hirst/resetwatch/commit/ad15577a6e28fe928ecbd5c15c439d61e2e7c868), version 1.0.2.
 
-## Install
+## Download and install
 
-- **Ubuntu and Debian** use the AMD64 or ARM64 `.deb`.
-- **Other Linux distributions** can use the desktop tarball or the x86_64 AppImage. Install GTK 4.8 or later and CA certificates.
-- **Headless Linux** uses the headless AMD64 or ARM64 tarball. It needs CA certificates and can run without GTK or a graphical login.
-- **Windows x64** users can extract the portable ZIP and launch `ResetWatch.exe`.
+Download ResetWatch v1.1.0 and the matching SHA-256 manifest. [Release notes and all downloads][release] · [SHA256SUMS][checksums]
 
-The [installation guide](docs/installation.md) covers package verification, upgrade, removal, the systemd user service and optional startup on login. See the [validation report](docs/validation.md) for tested builds and systems.
+| Platform | Packages |
+| --- | --- |
+| Ubuntu and Debian | [AMD64 .deb][deb-amd64] · [ARM64 .deb][deb-arm64] |
+| Portable Linux desktop | [x86_64 AppImage][appimage] · [AMD64 tarball][linux-amd64] · [ARM64 tarball][linux-arm64] |
+| Headless Linux | [AMD64 tarball][headless-amd64] · [ARM64 tarball][headless-arm64] |
+| Windows x64 | [Portable ZIP][windows] |
+
+On AMD64 Ubuntu or Debian, verify and install the package from the directory containing the download and checksum manifest.
+
+```sh
+grep -F '  ResetWatch-v1.1.0-linux-amd64.deb' SHA256SUMS | sha256sum --check
+sudo apt install ./ResetWatch-v1.1.0-linux-amd64.deb
+```
+
+APT installs GTK 4.8 or newer and CA certificates. For the AppImage and desktop tarballs, install those dependencies first. The headless tarballs need CA certificates and run without a graphical login. On Windows, extract the ZIP and run `ResetWatch.exe`. [Installation, upgrades, and removal](docs/installation.md)
+
+The GTK dashboard was exercised on Ubuntu 26.04.1 with GNOME Wayland and Xwayland. AMD64 package lifecycle checks covered Debian 12 and Ubuntu 24.04. Windows x64 GUI behavior was smoke-tested in GitHub Actions. Linux ARM64 CLI smoke checks used QEMU. [Validation details](docs/validation.md)
 
 ## Linux desktop
 
 ![ResetWatch’s GTK4 dashboard on Ubuntu GNOME](docs/linux-dashboard.png)
 
-Run `resetwatch` or open **ResetWatch** from your app launcher. Search and filter public announcements by provider and event, view the original source, copy announcement text, export history, or ask the monitor to refresh. Estimated dates and unverified tracker reports are identified. Countdown timers require an explicitly announced timestamp. Displayed times use the desktop's local timezone.
+Run `resetwatch` or open **ResetWatch** from your app launcher. The dashboard groups reset timing, banked expirations and source health into four cards, with notification status and refresh controls in the footer. Select a recent announcement to open its details in History. History supports search, provider filters, source links and JSON or CSV export.
+
+The dashboard labels estimates and unverified reports. Countdowns require explicitly announced timestamps. Dates and times display in the desktop’s local timezone.
 
 Open Settings for the system, light or dark theme, polling interval, history retention, notification channels, provider filters, quiet hours and expiry reminders. The GTK window works with Wayland or X11. Tray support requires a StatusNotifierItem host, such as KDE Plasma or GNOME with AppIndicator support. If the tray host is unavailable, the dashboard remains accessible through the application launcher.
 
@@ -49,7 +64,7 @@ For one-time operation, use `systemctl --user start resetwatch` and `systemctl -
 
 ## Phone alerts
 
-Install ntfy on [Android or iOS](https://ntfy.sh/). In ResetWatch Settings, enable mobile notifications, enter your ntfy server and topic, then subscribe to the same server and topic on the phone. Save your settings and send a test. For a headless installation, private topics, and authenticated self-hosting, follow the [configuration and ntfy guide](docs/configuration.md).
+Install ntfy on your phone. In ResetWatch Settings, enable mobile notifications and enter your ntfy server and topic. Subscribe to the same server and topic on the phone, save your ResetWatch settings, and send a test. For headless setup, private topics, and authenticated self-hosting, see the configuration guide. [ntfy for Android and iOS](https://ntfy.sh/) · [Configuration and ntfy setup](docs/configuration.md)
 
 ## Build from source
 
@@ -87,3 +102,14 @@ ResetWatch would not be possible without the projects and services that make its
 - [GTK](https://www.gtk.org/)
 
 ResetWatch is released under the [MIT Licence](LICENSE).
+
+[release]: https://github.com/travismills82/resetwatch-linux/releases/tag/v1.1.0
+[checksums]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0/SHA256SUMS
+[deb-amd64]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0/ResetWatch-v1.1.0-linux-amd64.deb
+[deb-arm64]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0/ResetWatch-v1.1.0-linux-arm64.deb
+[appimage]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0/ResetWatch-v1.1.0-linux-x86_64.AppImage
+[linux-amd64]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0/ResetWatch-v1.1.0-linux-amd64.tar.gz
+[linux-arm64]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0/ResetWatch-v1.1.0-linux-arm64.tar.gz
+[headless-amd64]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0/ResetWatch-v1.1.0-headless-linux-amd64.tar.gz
+[headless-arm64]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0/ResetWatch-v1.1.0-headless-linux-arm64.tar.gz
+[windows]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0/ResetWatch-v1.1.0-win-x64.zip

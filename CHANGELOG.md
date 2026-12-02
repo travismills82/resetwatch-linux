@@ -3,6 +3,7 @@
 ## v1.1.0
 
 - Add the native GTK4 Linux dashboard, StatusNotifierItem tray and freedesktop notifications.
+- Organize the dashboard around compact reset and source cards, recent announcements, and a notification status footer. Open announcements directly in the searchable History view. Follow the system theme or select Light or Dark.
 - Share public feed polling, reset classification, history and reminder logic with the Win32 application.
 - Add a Linux headless monitor, systemd user service, private local IPC and command-line history and diagnostics.
 - Add conditional feed requests, bounded retries, structured schedule parsing, estimated-time labels and model announcements.
