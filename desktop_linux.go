@@ -24,63 +24,47 @@ var dashboardProviders = []string{"All providers", "Codex", "Claude", "OpenAI", 
 var dashboardKinds = []string{"All events", "Usage reset", "Banked reset", "Banked expiry reminder", "Upcoming reset", "Reset forecast", "Limit change", "Announcement", "Company news", "Model release", "Source failure"}
 
 type desktopWindow struct {
-	ctx                       context.Context
-	app                       uintptr
-	ops                       desktopOperations
-	window, stack             gtk4.Widget
-	summary                   [3]gtk4.Widget
-	latestResets              [2][2]Event
-	status, sources           gtk4.Widget
-	flash, counter            gtk4.Widget
-	search                    gtk4.Widget
-	provider, kind            gtk4.Widget
-	pause, refresh            gtk4.Widget
-	settings                  *desktopSettings
-	detailTitle               gtk4.Widget
-	detailText, source        gtk4.Widget
-	copy                      gtk4.Widget
-	updateNotes, releaseLink  gtk4.Widget
-	calendar, calendarDetails gtk4.Widget
-	exportDialog              uintptr
-	exportFormat              string
-	history                   *gtk4.ColumnView
-	snapshot                  Snapshot
-	filtered                  []Event
-	selected                  int
-	windowShown               bool
-	trayAvailable             bool
-	minimizeToTray            bool
-	updating                  bool
-	view                      string
-	ticks                     int
-	tickerCallback            uintptr
-	lastDashboardError        string
+	ctx                          context.Context
+	app                          uintptr
+	ops                          desktopOperations
+	window, stack                gtk4.Widget
+	summary                      [4]desktopCard
+	latestResets                 [2][2]Event
+	nextReset                    Event
+	nearestExpiry                Event
+	recent                       *desktopRecent
+	status, syncTimes            gtk4.Widget
+	polling                      gtk4.Widget
+	mobile, desktopAlerts        gtk4.Widget
+	pollSeconds                  int
+	appearance                   string
+	gtkSettings                  uintptr
+	appearanceSignals            [2]uint64
+	flash, historyFlash, counter gtk4.Widget
+	search                       gtk4.Widget
+	provider, kind               gtk4.Widget
+	pause, refresh               gtk4.Widget
+	settings                     *desktopSettings
+	detailTitle                  gtk4.Widget
+	detailText, source           gtk4.Widget
+	copy                         gtk4.Widget
+	updateNotes, releaseLink     gtk4.Widget
+	calendar, calendarDetails    gtk4.Widget
+	exportDialog                 uintptr
+	exportFormat                 string
+	history                      *gtk4.ColumnView
+	snapshot                     Snapshot
+	filtered                     []Event
+	selected                     int
+	windowShown                  bool
+	trayAvailable                bool
+	minimizeToTray               bool
+	updating                     bool
+	view                         string
+	ticks                        int
+	tickerCallback               uintptr
+	lastDashboardError           string
 }
-
-const dashboardCSS = `
-.resetwatch-dashboard { padding: 18px 22px 14px; }
-.resetwatch-card {
-  border: 1px solid alpha(currentColor, 0.18);
-  border-radius: 12px;
-  background-color: alpha(currentColor, 0.035);
-  padding: 12px 14px;
-}
-.resetwatch-accent {
-  border-color: alpha(@theme_selected_bg_color, .65);
-  background-color: alpha(@theme_selected_bg_color, .10);
-}
-.resetwatch-muted { opacity: .80; }
-.resetwatch-caption { font-size: 0.91em; }
-.resetwatch-section { font-weight: 700; font-size: 1.16em; }
-.resetwatch-value { font-size: 1.02em; font-weight: 600; }
-.resetwatch-headline { font-size: 1.65em; font-weight: 750; }
-.resetwatch-history {
-  border: 1px solid alpha(currentColor, 0.16);
-  border-radius: 9px;
-  background-color: alpha(currentColor, 0.025);
-}
-.resetwatch-reading { padding: 15px 20px; }
-`
 
 func runDesktop(parent context.Context, ops desktopOperations, background bool) error {
 	runtime.LockOSThread()
@@ -160,8 +144,10 @@ func (d *desktopWindow) build() error {
 	gtkUI.unref(provider)
 	d.window = gtkUI.windowNew(d.app)
 	d.window.SetTitle("ResetWatch")
-	d.window.SetDefaultSize(1060, 760)
-	d.window.SetSizeRequest(690, 525)
+	d.window.SetDefaultSize(760, 738)
+	d.window.SetSizeRequest(680, 510)
+	gtkUI.cssClass(d.window, "resetwatch-window")
+	d.watchAppearance()
 	gtkUI.windowSetIcon(d.window, desktopID)
 	d.window.OnCloseRequest(func() bool {
 		if d.trayAvailable && d.minimizeToTray {
@@ -173,10 +159,18 @@ func (d *desktopWindow) build() error {
 		return true
 	})
 	header := gtkUI.headerNew()
-	gtkUI.headerTitle(header, uiLabel("ResetWatch", "resetwatch-value"))
-	gtkUI.headerPackEnd(header, uiButton("About", func() { d.show("about") }))
-	gtkUI.headerPackEnd(header, uiButton("Settings", d.showSettings))
-	gtkUI.headerPackEnd(header, uiButton("Calendar", func() { d.show("calendar") }))
+	gtkUI.cssClass(header, "resetwatch-masthead")
+	gtkUI.headerTitle(header, uiBox(true, 0))
+	mark := gtkUI.imageFromIconName("appointment-soon-symbolic")
+	gtkUI.cssClass(mark, "resetwatch-brand-icon")
+	gtkUI.headerPackStart(header, uiBox(true, 7, mark, uiLabel("ResetWatch", "resetwatch-value")))
+	for _, item := range []struct{ label, page string }{
+		{"About", "about"}, {"Calendar", "calendar"}, {"History", "history"}, {"Dashboard", "dashboard"},
+	} {
+		button := uiButton(item.label, func() { d.show(item.page) })
+		gtkUI.cssClass(button, "flat")
+		gtkUI.headerPackEnd(header, button)
+	}
 	gtkUI.windowSetTitlebar(d.window, header)
 	d.stack = gtkUI.stackNew()
 	d.window.SetChild(d.stack)
@@ -185,6 +179,7 @@ func (d *desktopWindow) build() error {
 		return errors.New("GTK4 history view could not be initialized")
 	}
 	gtkUI.stackAdd(d.stack, d.dashboard(), "dashboard")
+	gtkUI.stackAdd(d.stack, d.historyPage(), "history")
 	d.settings = d.buildSettings()
 	gtkUI.stackAdd(d.stack, d.settings.page, "settings")
 	gtkUI.stackAdd(d.stack, d.about(), "about")
@@ -193,44 +188,10 @@ func (d *desktopWindow) build() error {
 	return nil
 }
 
-func desktopSubtitle() gtk4.Widget {
-	subtitle := uiLabel("Usage resets, banked resets and news from Codex, Claude, OpenAI and Anthropic.", "resetwatch-muted")
-	gtkUI.labelWrap(subtitle, 1)
-	return subtitle
-}
-
-func (d *desktopWindow) dashboard() gtk4.Widget {
-	heading := uiBox(false, 3,
-		uiLabel("Public announcements", "resetwatch-headline"),
-		desktopSubtitle(),
-	)
-	gtkUI.hexpand(heading, 1)
-	d.refresh = uiButton("Refresh now", d.requestRefresh)
-	gtkUI.cssClass(d.refresh, "suggested-action")
-	gtkUI.valign(d.refresh, 3) // center
-	top := uiBox(true, 10, heading, d.refresh)
-
-	cards := uiBox(true, 10)
-	gtkUI.homogeneous(cards, 1)
-	for i, title := range []string{"Codex", "Claude", "Upcoming reset"} {
-		d.summary[i] = uiLabel("Waiting for synchronization", "resetwatch-muted")
-		gtkUI.labelWrap(d.summary[i], 1)
-		card := uiBox(false, 5, uiLabel(title, "resetwatch-section"), d.summary[i])
-		gtkUI.cssClass(card, "resetwatch-card")
-		if i == 2 {
-			gtkUI.cssClass(card, "resetwatch-accent")
-		}
-		cards.Append(card)
-	}
-
-	d.status = uiLabel("Connecting to monitoring service…", "resetwatch-caption")
-	d.sources = uiLabel("", "resetwatch-caption", "resetwatch-muted")
-	gtkUI.labelWrap(d.sources, 1)
-	credits := uiBox(true, 2,
-		uiLabel("Reset tracker data", "resetwatch-caption", "resetwatch-muted"),
-		gtkUI.linkNew(codexSite, "Codex Resets"),
-		gtkUI.linkNew(claudeSite, "Claude Resets"),
-	)
+func (d *desktopWindow) historyPage() gtk4.Widget {
+	title := uiLabel("Announcement history", "resetwatch-headline")
+	gtkUI.hexpand(title, 1)
+	header := uiBox(true, 8, title, uiButton("Back to dashboard", func() { d.show("dashboard") }))
 
 	d.search = gtk4.EntryNew()
 	gtkUI.searchPlaceholder(d.search, "Search announcements")
@@ -240,7 +201,7 @@ func (d *desktopWindow) dashboard() gtk4.Widget {
 	d.pause = uiButton("Pause alerts", func() { d.requestPause(!d.snapshot.Paused) })
 	searchLabel := uiLabel("Search")
 	gtkUI.labelMnemonic(searchLabel, d.search)
-	filters := uiBox(true, 7, searchLabel, d.search, d.provider, d.kind, d.pause)
+	filters := uiBox(true, 7, searchLabel, d.search, d.provider, d.kind)
 	d.search.Connect("changed", d.renderHistory)
 	d.provider.Connect("notify::selected", d.renderHistory)
 	d.kind.Connect("notify::selected", d.renderHistory)
@@ -272,14 +233,15 @@ func (d *desktopWindow) dashboard() gtk4.Widget {
 		uiButton("Export CSV", func() { d.exportHistory("csv") }),
 	))
 	gtkUI.cssClass(detailCard, "resetwatch-card")
+	gtkUI.cssClass(detailCard, "resetwatch-detail")
 
 	d.counter = uiLabel("0 announcements", "resetwatch-caption", "resetwatch-muted")
 	gtkUI.hexpand(d.counter, 1)
-	d.flash = uiLabel("", "resetwatch-caption")
-	gtkUI.labelEllipsize(d.flash, 3)
-	footer := uiBox(true, 8, d.counter, d.flash, credits)
-	content := uiBox(false, 10, top, cards, d.status, d.sources, filters, table, detailCard, footer)
-	gtkUI.cssClass(content, "resetwatch-dashboard")
+	d.historyFlash = uiLabel("", "resetwatch-caption")
+	gtkUI.labelWrap(d.historyFlash, 1)
+	d.historyFlash.SetVisible(false)
+	content := uiBox(false, 10, header, filters, table, detailCard, uiBox(true, 8, d.counter, d.historyFlash))
+	gtkUI.cssClass(content, "resetwatch-reading")
 	return content
 }
 
@@ -297,6 +259,10 @@ func (d *desktopWindow) show(view string) {
 	case "dashboard":
 		if wasHidden || changedView {
 			d.renderSummary()
+			d.fetchSnapshot()
+		}
+	case "history":
+		if wasHidden || changedView {
 			d.renderHistory()
 			d.fetchSnapshot()
 		}
@@ -315,19 +281,15 @@ func (d *desktopWindow) startTimer() {
 				return 0
 			}
 			elapsed++
-			if d.window.Mapped() && !d.minimized() && (d.view == "dashboard" || d.view == "calendar") {
+			if d.window.Mapped() && !d.minimized() && (d.view == "dashboard" || d.view == "history" || d.view == "calendar") {
 				if elapsed%8 == 0 {
 					d.fetchSnapshot()
 				}
 				if d.view == "dashboard" {
 					now := time.Now()
-					for i, pair := range d.latestResets {
-						if banked := pair[1]; !banked.Unverified && banked.Expiry.After(now) {
-							d.renderResetCard(i, pair, now)
-						}
-					}
-					if next, _ := d.nextScheduled(); next.TimingVerified {
-						d.renderCountdown(next)
+					d.renderTimers(now)
+					if elapsed%30 == 0 {
+						d.recent.render(d.snapshot.Events, now)
 					}
 				}
 			}
@@ -351,6 +313,11 @@ func (d *desktopWindow) quit() {
 }
 
 func (d *desktopWindow) destroy() {
+	for _, signal := range d.appearanceSignals {
+		if signal != 0 {
+			gtkUI.disconnect(d.gtkSettings, signal)
+		}
+	}
 	if d.ticks != 0 {
 		gtkUI.sourceRemove(uint32(d.ticks))
 	}
@@ -380,13 +347,19 @@ func (d *desktopWindow) fetchSnapshot() {
 			changed := !slices.Equal(snapshot.Events, d.snapshot.Events) || snapshot.ActiveSchedule != d.snapshot.ActiveSchedule
 			d.snapshot = snapshot
 			d.lastDashboardError = ""
-			if d.windowShown {
+			if !d.windowShown {
+				return
+			}
+			switch d.view {
+			case "dashboard":
 				d.renderSummary()
+			case "history":
 				if changed {
 					d.renderHistory()
-					if d.view == "calendar" {
-						d.renderCalendar()
-					}
+				}
+			case "calendar":
+				if changed {
+					d.renderCalendar()
 				}
 			}
 		})
@@ -402,18 +375,56 @@ func (d *desktopWindow) fetchConfig() {
 	}()
 }
 
+func (d *desktopWindow) watchAppearance() {
+	d.gtkSettings = gtkUI.gtkSettings()
+	if d.gtkSettings != 0 {
+		callback := purego.NewCallback(func(_, _, _ uintptr) { d.applyPalette() })
+		for i, signal := range []string{"notify::gtk-theme-name", "notify::gtk-application-prefer-dark-theme"} {
+			d.appearanceSignals[i] = gtkUI.onSignal(d.gtkSettings, signal, callback, 0, 0, 0)
+		}
+	}
+	d.applyPalette()
+}
+
 func (d *desktopWindow) applyDesktopConfig(cfg Config) {
 	d.minimizeToTray = cfg.MinimizeToTray
-	settings := gtkUI.gtkSettings()
-	if settings == 0 {
-		return
+	d.pollSeconds = cfg.Interval
+	d.appearance = cfg.Theme
+	if d.gtkSettings != 0 {
+		switch cfg.Theme {
+		case "light":
+			gtkUI.setSetting(d.gtkSettings, "gtk-theme-name", "Adwaita", 0)
+		case "dark":
+			gtkUI.setSetting(d.gtkSettings, "gtk-theme-name", "Adwaita-dark", 0)
+		default:
+			gtkUI.gtkResetProperty(d.gtkSettings, "gtk-theme-name")
+		}
 	}
-	if cfg.Theme == "light" {
-		gtkUI.setSetting(settings, "gtk-theme-name", "Adwaita", 0)
-	} else if cfg.Theme == "dark" {
-		gtkUI.setSetting(settings, "gtk-theme-name", "Adwaita-dark", 0)
+	d.applyPalette()
+	d.renderPollingInterval()
+}
+
+func (d *desktopWindow) applyPalette() {
+	dark := d.appearance == "dark"
+	if d.appearance != "dark" && d.appearance != "light" {
+		context := gtkUI.styleContext(d.window)
+		for _, color := range []string{"window_bg_color", "theme_bg_color"} {
+			var rgba [4]float32
+			if context != 0 && gtkUI.lookupColor(context, color, &rgba) != 0 {
+				dark = .2126*rgba[0]+.7152*rgba[1]+.0722*rgba[2] < .5
+				break
+			}
+		}
+	}
+	setWidgetClass(d.window, "resetwatch-dark", dark)
+	setWidgetClass(d.window, "resetwatch-light", !dark)
+}
+
+func setWidgetClass(widget gtk4.Widget, class string, enabled bool) {
+	if enabled {
+		gtkUI.cssClass(widget, class)
 	} else {
-		gtkUI.gtkResetProperty(settings, "gtk-theme-name")
+		gtkUI.removeCSSClass(widget, class)
 	}
 }
 
@@ -445,7 +456,10 @@ func (d *desktopWindow) perform(run func() error, success string) {
 }
 
 func (d *desktopWindow) message(message string) {
-	gtkUI.labelText(d.flash, desktopText(message))
+	for _, label := range []gtk4.Widget{d.flash, d.historyFlash} {
+		gtkUI.labelText(label, desktopText(message))
+		label.SetVisible(message != "")
+	}
 }
 
 func (d *desktopWindow) trayEntries() []trayEntry {
@@ -465,7 +479,7 @@ func (d *desktopWindow) trayEntries() []trayEntry {
 }
 
 func (d *desktopWindow) displayFilter(provider, kind string) {
-	d.show("dashboard")
+	d.show("history")
 	d.search.SetText("")
 	d.provider.SetSelected(slices.Index(dashboardProviders, provider))
 	d.kind.SetSelected(slices.Index(dashboardKinds, kind))
@@ -481,124 +495,6 @@ func (d *desktopWindow) nextScheduled() (Event, bool) {
 		}
 	}
 	return Event{}, false
-}
-
-func (d *desktopWindow) renderSummary() {
-	var latest [2][2]Event
-	for _, e := range d.snapshot.Events {
-		provider := slices.Index(dashboardProviders[1:3], e.Provider)
-		if provider < 0 {
-			continue
-		}
-		switch e.Kind {
-		case "Usage reset":
-			if latest[provider][0].ID == "" {
-				latest[provider][0] = e
-			}
-		case "Banked reset":
-			if latest[provider][1].ID == "" {
-				latest[provider][1] = e
-			}
-		}
-	}
-	d.latestResets = latest
-	now := time.Now()
-	for i, pair := range latest {
-		d.renderResetCard(i, pair, now)
-	}
-	if next, ok := d.nextScheduled(); ok {
-		d.renderCountdown(next)
-	} else {
-		gtkUI.labelText(d.summary[2], "No publicly announced upcoming time.")
-	}
-
-	status := "Last sync  " + desktopTime(d.snapshot.LastSuccess) + "     Next sync  " + desktopTime(d.snapshot.NextSync)
-	if d.snapshot.Busy {
-		status += "     Synchronizing…"
-	}
-	if d.lastDashboardError != "" {
-		status = d.lastDashboardError
-	}
-	if d.snapshot.Storage != "" {
-		status += "     " + d.snapshot.Storage
-	}
-	gtkUI.labelText(d.status, desktopText(status))
-
-	var sourceHealth []string
-	var keys []string
-	for key := range d.snapshot.Sources {
-		keys = append(keys, key)
-	}
-	slices.Sort(keys)
-	for _, key := range keys {
-		sourceHealth = append(sourceHealth, key+"  "+d.snapshot.Sources[key].State)
-	}
-	sourceHealth = append(sourceHealth,
-		deliveryText("Desktop", d.snapshot.DesktopEnabled, d.snapshot.DesktopDelivery),
-		deliveryText("Mobile", d.snapshot.MobileConfigured, d.snapshot.MobileDelivery))
-	gtkUI.labelText(d.sources, desktopText(strings.Join(sourceHealth, "   •   ")))
-	gtkUI.sensitive(d.refresh, boolGTK(!d.snapshot.Busy))
-	if d.snapshot.Paused {
-		d.pause.SetLabel("Resume alerts")
-	} else {
-		d.pause.SetLabel("Pause alerts")
-	}
-}
-
-func (d *desktopWindow) renderResetCard(index int, pair [2]Event, now time.Time) {
-	text := "Last reset   " + trackerTime(pair[0]) + "\nBanked   " + trackerTime(pair[1])
-	banked := pair[1]
-	if !banked.Expiry.IsZero() {
-		switch {
-		case banked.Expiry.Before(now):
-			text += "\nExpired   " + desktopTime(banked.Expiry)
-		case banked.Unverified:
-			text += "\nReported expiry   " + desktopTime(banked.Expiry)
-		default:
-			text += "\nExpires   " + desktopTime(banked.Expiry) + "\n" + countdown(banked.Expiry.Sub(now).Round(time.Second))
-		}
-	}
-	gtkUI.labelText(d.summary[index], text)
-}
-
-func trackerTime(event Event) string {
-	when := desktopTime(event.Date)
-	if event.Unverified {
-		when += " (unverified)"
-	}
-	return when
-}
-
-func (d *desktopWindow) renderCountdown(e Event) {
-	var text string
-	switch {
-	case e.Kind == "Reset forecast":
-		text = "Unverified tracker forecast"
-		if !e.Expiry.IsZero() {
-			caption := "Forecast expires "
-			if !e.Expiry.After(time.Now()) {
-				caption = "Forecast elapsed "
-			}
-			text += "\n" + caption + desktopTime(e.Expiry)
-		}
-	case e.ScheduledAt.IsZero():
-		text = "Announcement available\nTime unverified"
-	case !e.TimingVerified:
-		caption := "Estimated time"
-		if !e.ScheduledAt.After(time.Now()) {
-			caption = "Estimated time elapsed"
-		}
-		text = desktopTime(e.ScheduledAt) + "\n" + caption
-	case !e.ScheduledAt.After(time.Now()):
-		text = desktopTime(e.ScheduledAt) + "\nAnnounced time elapsed"
-	default:
-		remaining := time.Until(e.ScheduledAt).Round(time.Second)
-		if remaining < 0 {
-			remaining = 0
-		}
-		text = desktopTime(e.ScheduledAt) + "\nConfirmed  •  " + countdown(remaining)
-	}
-	gtkUI.labelText(d.summary[2], text)
 }
 
 func countdown(remaining time.Duration) string {

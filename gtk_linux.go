@@ -23,6 +23,7 @@ type gtkBridge struct {
 	windowSetTitlebar func(gtk4.Widget, gtk4.Widget)
 	headerNew         func() gtk4.Widget
 	headerTitle       func(gtk4.Widget, gtk4.Widget)
+	headerPackStart   func(gtk4.Widget, gtk4.Widget)
 	headerPackEnd     func(gtk4.Widget, gtk4.Widget)
 	gtkSettings       func() uintptr
 	gtkResetProperty  func(uintptr, string)
@@ -34,6 +35,11 @@ type gtkBridge struct {
 	valign            func(gtk4.Widget, int32)
 	sensitive         func(gtk4.Widget, int32)
 	cssClass          func(gtk4.Widget, string)
+	removeCSSClass    func(gtk4.Widget, string)
+	imageFromIconName func(string) gtk4.Widget
+	tooltip           func(gtk4.Widget, string)
+	styleContext      func(gtk4.Widget) uintptr
+	lookupColor       func(uintptr, string, *[4]float32) int32
 	labelText         func(gtk4.Widget, string)
 	labelXalign       func(gtk4.Widget, float32)
 	labelWrap         func(gtk4.Widget, int32)
@@ -59,6 +65,7 @@ type gtkBridge struct {
 	cssLoad           func(uintptr, string, int64)
 	cssAdd            func(uintptr, uintptr, uint32)
 	onSignal          func(uintptr, string, uintptr, uintptr, uintptr, int32) uint64
+	disconnect        func(uintptr, uint64)
 	idleAdd           func(uintptr, uintptr) uint32
 	timeoutAddSeconds func(uint32, uintptr, uintptr) uint32
 	sourceRemove      func(uint32) int32
@@ -107,6 +114,7 @@ func loadGTKBridge() error {
 		{gtk, &gtkUI.windowSetTitlebar, "gtk_window_set_titlebar"},
 		{gtk, &gtkUI.headerNew, "gtk_header_bar_new"},
 		{gtk, &gtkUI.headerTitle, "gtk_header_bar_set_title_widget"},
+		{gtk, &gtkUI.headerPackStart, "gtk_header_bar_pack_start"},
 		{gtk, &gtkUI.headerPackEnd, "gtk_header_bar_pack_end"},
 		{gtk, &gtkUI.gtkSettings, "gtk_settings_get_default"},
 		{gtk, &gtkUI.gtkResetProperty, "gtk_settings_reset_property"},
@@ -118,6 +126,11 @@ func loadGTKBridge() error {
 		{gtk, &gtkUI.valign, "gtk_widget_set_valign"},
 		{gtk, &gtkUI.sensitive, "gtk_widget_set_sensitive"},
 		{gtk, &gtkUI.cssClass, "gtk_widget_add_css_class"},
+		{gtk, &gtkUI.removeCSSClass, "gtk_widget_remove_css_class"},
+		{gtk, &gtkUI.imageFromIconName, "gtk_image_new_from_icon_name"},
+		{gtk, &gtkUI.tooltip, "gtk_widget_set_tooltip_text"},
+		{gtk, &gtkUI.styleContext, "gtk_widget_get_style_context"},
+		{gtk, &gtkUI.lookupColor, "gtk_style_context_lookup_color"},
 		{gtk, &gtkUI.labelText, "gtk_label_set_text"},
 		{gtk, &gtkUI.labelXalign, "gtk_label_set_xalign"},
 		{gtk, &gtkUI.labelWrap, "gtk_label_set_wrap"},
@@ -143,6 +156,7 @@ func loadGTKBridge() error {
 		{gtk, &gtkUI.cssLoad, "gtk_css_provider_load_from_data"},
 		{gtk, &gtkUI.cssAdd, "gtk_style_context_add_provider_for_display"},
 		{object, &gtkUI.onSignal, "g_signal_connect_data"},
+		{object, &gtkUI.disconnect, "g_signal_handler_disconnect"},
 		{glib, &gtkUI.idleAdd, "g_idle_add"},
 		{glib, &gtkUI.timeoutAddSeconds, "g_timeout_add_seconds"},
 		{glib, &gtkUI.sourceRemove, "g_source_remove"},

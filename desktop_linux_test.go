@@ -43,3 +43,33 @@ func TestDesktopCountdown(t *testing.T) {
 		t.Fatalf("unexpected countdown %q", got)
 	}
 }
+
+func TestResetTimeDisplayOnlyCountsDownVerifiedSchedule(t *testing.T) {
+	now := time.Date(2026, 12, 2, 12, 0, 0, 0, time.UTC)
+	event := Event{Kind: "Upcoming reset", ScheduledAt: now.Add(2*time.Hour + 30*time.Minute)}
+	if value, note, accent := resetTimeDisplay(event, now); value == "02:30:00" || note != "Estimated tracker time" || accent != "warning" {
+		t.Fatalf("estimate displayed as a confirmed countdown: %q, %q, %q", value, note, accent)
+	}
+	event.TimingVerified = true
+	if value, _, accent := resetTimeDisplay(event, now); value != "02:30:00" || accent != "healthy" {
+		t.Fatalf("verified reset missing countdown: %q, %q", value, accent)
+	}
+	event.Unverified = true
+	if value, _, _ := resetTimeDisplay(event, now); value == "02:30:00" {
+		t.Fatal("unverified tracker event received a countdown")
+	}
+}
+
+func TestRecentAnnouncementAge(t *testing.T) {
+	now := time.Date(2026, 12, 2, 12, 0, 0, 0, time.UTC)
+	for offset, want := range map[time.Duration]string{
+		30 * time.Second: "Just now",
+		time.Minute:      "1 minute ago",
+		2 * time.Hour:    "2 hours ago",
+		24 * time.Hour:   "1 day ago",
+	} {
+		if got := recentAnnouncementAge(now.Add(-offset), now); got != want {
+			t.Fatalf("unexpected age for %s: got %q, want %q", offset, got, want)
+		}
+	}
+}
