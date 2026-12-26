@@ -16,7 +16,7 @@ Tests ran on December 25, 2026 in America/Chicago. The Android implementation is
 | Toolkit | Go 1.27.5, OpenJDK 25, Android Gradle Plugin 9.3.1, Gradle 9.7.0, Android SDK 37.0, build-tools 36.0.0, NDK r27d |
 | Platform range | Min SDK 26, target SDK 37. Only the devices and images below were exercised. |
 
-This certificate belongs to the local preview. Other developers’ local builds use different keys. The package has not been uploaded to GitHub or Google Play.
+This certificate belongs to the local preview. Other developers’ local builds use different keys. The GitHub preview uses this certificate. There is no Google Play distribution.
 
 A clean checkout of the staged implementation and a second build from the committed files produced identical signed APKs with the same local key. An earlier preview 3 build had different Kotlin source-line metadata because of trailing blank lines removed before commit. Comparing the two builds showed identical native libraries and DEX instructions. The R8 map identifiers, checksums, associated baseline profile and signatures changed. The final checksum above matches the APK installed on the handset and the copy in Downloads.
 
@@ -81,4 +81,4 @@ This image used the October 2024 6.6.50 kernel. Android later documented [an inc
 
 ## Release limits
 
-The APK is a development preview. A local signature does not establish a production signing policy. Reboot persistence, long-term Doze and battery behavior, real-time arrival of a new public reset, and human receipt on the handset remain unverified. No store submission, remote branch update or release publication was performed. Review [the setup guide](android.md) before distributing a new build.
+The APK is a development preview. A local signature does not establish a production signing policy. Reboot persistence, long-term Doze and battery behavior, real-time arrival of a new public reset, and human receipt on the handset remain unverified. This report covers the tests performed before publishing the APK as a GitHub prerelease. Review [the setup guide](android.md) before distributing a new build.

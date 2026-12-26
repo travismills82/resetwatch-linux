@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Build desktop releases with Go 1.27.5 and include the platform screenshots referenced by the packaged guides.
+
+## v1.1.0-android.3
+
 - Add a standalone Android preview with a Kotlin dashboard, native Android alerts and a shared Go monitor for ARM64 and x86-64 devices.
 - Save feed validators, retry deadlines and the last successful background check across Android process restarts.
 - Add phone search, provider and event filters, local-time schedules, quiet hours, expiry reminders, automatic theme selection, and JSON and CSV export.

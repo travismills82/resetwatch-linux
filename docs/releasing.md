@@ -1,6 +1,6 @@
 # Build and publish ResetWatch
 
-Run [CI](../.github/workflows/ci.yml), review the validation report, and
+Run [CI](https://github.com/travismills82/resetwatch-linux/actions/workflows/ci.yml), review the validation report, and
 complete the [Windows smoke-test checklist](windows-smoke-test.md).
 Update the changelog and review release notes and checksums. Wait for the
 repository owner's hands-on approval before publishing the first Linux
@@ -8,7 +8,7 @@ release.
 
 ## Build packages locally
 
-Use Linux x86_64 and Go 1.27.1 or later. Install Bash, binutils, ca-certificates,
+Use Linux x86_64 and Go 1.27.5 or later. Install Bash, binutils, ca-certificates,
 curl, desktop-file-utils, dpkg, file, Git, tar, gzip, xz, zip and unzip.
 The builder uses the Go module checksums and verifies SHA-256 pins for
 AppImage build inputs. Linux builds use a CGO-disabled toolchain and load
@@ -40,7 +40,7 @@ Leave **Publish GitHub release** unchecked to run mandatory CI checks,
 validate packages, and upload the build outputs to the Actions run as a
 downloadable artifact. Each build includes `SHA256SUMS` and
 `RELEASE_NOTES.md`. Notes use the changelog and the commits since the most
-recent version tag in the selected ref's history.
+recent desktop version tag in the selected ref's history. Android preview tags are skipped.
 
 After the owner has approved the candidate for public release, rerun with
 the approved ref, version, targets and **Publish GitHub release** selected.
@@ -49,3 +49,16 @@ atomically on the tested commit and uploads the validated files. A failed
 attempt can leave its newly allocated tag in place. Investigate the failure
 before manually removing a tag or allocating another version. A push,
 including a tag push, only triggers CI.
+
+## Android previews
+
+[Android checks](https://github.com/travismills82/resetwatch-linux/actions/workflows/android.yml)
+test the Kotlin code, run lint and build an unsigned preview for both ABIs when
+the app or shared engine changes. No signing material is available to CI.
+
+After validating a [locally signed build](android.md), compare the APK hash
+and certificate with the tested build. Use a fresh tag matching the Android
+version name, such as `v1.1.0-android.3`, on the tested commit. Publish the APK
+and its own `SHA256SUMS` as a **prerelease** with the device results and known
+limitations. Leave the latest stable desktop release unchanged. Never upload
+the keystore, its password or a debug build.

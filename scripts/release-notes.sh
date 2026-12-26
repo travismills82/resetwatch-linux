@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
 tag=${1:?Usage: scripts/release-notes.sh vMAJOR.MINOR.PATCH}
 [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 2
-previous=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)
+previous=$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude 'v*-android.*' 2>/dev/null || true)
 range=HEAD
 if [[ -n $previous ]]; then
     range="$previous..HEAD"

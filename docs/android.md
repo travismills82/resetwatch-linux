@@ -53,7 +53,7 @@ For server-based delivery, the [Linux service and ntfy](configuration.md) can ru
 
 ## Build on Linux x86-64
 
-Use Go 1.27.1 or newer, an Android-compatible JDK (tested with OpenJDK 25), Android SDK command-line tools, Android SDK Platform 37, build-tools 36.0.0, platform-tools, NDK r27d, OpenSSL, unzip and util-linux. The Gradle wrapper pins the Gradle distribution checksum. Native libraries are built by `scripts/android-native.sh` and checked for [16 KB page alignment](https://developer.android.com/guide/practices/page-sizes). The SDK installation uses the normal Android licenses.
+Use Go 1.27.5 or newer, an Android-compatible JDK (tested with OpenJDK 25), Android SDK command-line tools, Android SDK Platform 37, build-tools 36.0.0, platform-tools, NDK r27d, OpenSSL, unzip and util-linux. The Gradle wrapper pins the Gradle distribution checksum. Native libraries are built by `scripts/android-native.sh` and checked for [16 KB page alignment](https://developer.android.com/guide/practices/page-sizes). The SDK installation uses the normal Android licenses.
 
 ```sh
 export ANDROID_HOME="$HOME/Android/Sdk"

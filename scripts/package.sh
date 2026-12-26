@@ -87,7 +87,7 @@ install_docs() {
     mkdir -p -- "$docs_dir/docs"
     install -m 644 LICENSE README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md \
         docs/installation.md "$out/RELEASE_NOTES.md" "$docs_dir/"
-    install -m 644 docs/*.md docs/linux-dashboard.png "$docs_dir/docs/"
+    install -m 644 docs/*.md docs/*-dashboard.png "$docs_dir/docs/"
     cp -R "$work/licenses" "$docs_dir/third-party-licenses"
 }
 

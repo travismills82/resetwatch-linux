@@ -55,6 +55,8 @@ check_docs() {
     done
     test -s "$root/third-party-licenses/go/LICENSE"
     test -s "$root/docs/linux-dashboard.png"
+    test -s "$root/docs/android-dashboard.png"
+    test -s "$root/docs/windows-dashboard.png"
 }
 
 for arch in amd64 arm64; do

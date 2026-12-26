@@ -1,5 +1,9 @@
 # Manual Windows smoke test
 
+[View the Windows dashboard](windows-dashboard.png) captured from the verified
+v1.1.0 ZIP on a GitHub-hosted Windows runner with an empty profile. The image
+shows a snapshot of public feeds.
+
 Run on Windows 11 x64 before publishing a release. CI exercises the native
 dashboard launch, settings toggle, second launch and Quit command in an
 isolated profile. Use this checklist for a full interactive review. Run

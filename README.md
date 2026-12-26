@@ -78,7 +78,7 @@ Install ntfy on your phone. In desktop ResetWatch Settings, enable mobile notifi
 
 ## Build from source
 
-Install Go 1.27.1 or newer. GTK4 is loaded at runtime on Linux, so the desktop build does not require GTK development headers. Keep the GTK runtime installed for graphical use.
+Install Go 1.27.5 or newer. GTK4 is loaded at runtime on Linux, so the desktop build does not require GTK development headers. Keep the GTK runtime installed for graphical use.
 
 ```sh
 go build -o resetwatch .

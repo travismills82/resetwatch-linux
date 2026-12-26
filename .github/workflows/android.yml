@@ -1,0 +1,42 @@
+name: Android checks
+
+# Keep preview checks independent of desktop packaging. Signing stays offline.
+on:
+  push:
+    branches: [main, 'development/**']
+    paths: &inputs
+      - 'android/**'
+      - '*.go'
+      - '*.c'
+      - 'go.mod'
+      - 'go.sum'
+      - 'assets/*.png'
+      - 'scripts/*android*.sh'
+      - '.github/workflows/android.yml'
+  pull_request:
+    paths: *inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version: '1.27.5'
+      - name: Prepare Android SDK and NDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            'platforms;android-37.0' 'build-tools;36.0.0' 'ndk;27.3.13750724'
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.3.13750724" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=$JAVA_HOME_25_X64" >> "$GITHUB_ENV"
+      - name: Test and compile unsigned preview for ARM64 and x86-64
+        working-directory: android
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assemblePreview
