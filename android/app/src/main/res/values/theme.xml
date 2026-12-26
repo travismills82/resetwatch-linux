@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">ResetWatch</string>
+    <color name="icon_background">#232E53</color>
+    <style name="Theme.ResetWatch" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/icon_background</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>

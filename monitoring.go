@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"sort"
+	"strings"
 	"time"
 )
 
@@ -14,7 +15,8 @@ type monitor struct {
 func newMonitor() monitor { return monitor{poller: NewFeedPoller()} }
 
 func (m monitor) poll(ctx context.Context, cfg Config, state State, now time.Time) []FeedResult {
-	full := !state.Initialized["Codex"] || now.Sub(state.Last["Codex"]) > 24*time.Hour
+	full := !state.Initialized["Codex"] || now.Sub(state.Last["Codex"]) > 24*time.Hour ||
+		!state.Checkpoint.importBefore("Codex", cfg.RetentionDays).IsZero()
 	return m.poller.Poll(ctx, cfg, full)
 }
 
@@ -107,5 +109,25 @@ func (s *State) normalize() {
 	}
 	for name, at := range s.Last {
 		s.Last[name] = at.UTC()
+	}
+}
+
+func (s *State) retainHistory(days int, now time.Time) {
+	if days == 0 {
+		return
+	}
+	cutoff := now.AddDate(0, 0, -days)
+	for id, event := range s.Events {
+		if !event.Date.IsZero() && event.Date.Before(cutoff) && !event.Expiry.After(now) && id != s.Schedule {
+			delete(s.Events, id)
+		}
+	}
+	for id, value := range s.Seen {
+		if value == "sent" && strings.HasPrefix(id, "expiry:") && len(id) >= len("2006-01-02T15:04:05Z") {
+			at, err := time.Parse(time.RFC3339, id[len(id)-len("2006-01-02T15:04:05Z"):])
+			if err == nil && at.Before(cutoff) {
+				delete(s.Seen, id)
+			}
+		}
 	}
 }

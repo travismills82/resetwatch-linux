@@ -1,4 +1,4 @@
-//go:build linux && (headless || (!amd64 && !arm64))
+//go:build linux && !android && (headless || (!amd64 && !arm64))
 
 package main
 

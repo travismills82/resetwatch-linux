@@ -22,3 +22,19 @@ monitor.sock
 .idea/
 .DS_Store
 Thumbs.db
+
+# Android outputs and signing material
+/android/.gradle/
+/android/.kotlin/
+/android/**/build/
+/android/build/
+/android/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+*.p12
+*.pass
+keystore.properties
+*.pem
+*.idsig

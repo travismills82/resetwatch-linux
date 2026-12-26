@@ -17,6 +17,7 @@ var version = "1.1.0"
 const defaultInterval = 300
 
 type Config struct {
+	location                                             *time.Location // Optional local clock for hosts such as Android where Go defaults to UTC.
 	Interval                                             int
 	Desktop, Push, News, Regular, Banked, Other, Startup bool
 	Server, Topic                                        string
@@ -40,6 +41,7 @@ type Event struct {
 }
 type State struct {
 	Schema      int
+	Checkpoint  *pollCheckpoint `json:",omitempty"`
 	Pending     map[string]mobileDelivery
 	Events      map[string]Event
 	Seen        map[string]string
@@ -226,7 +228,7 @@ func (s *State) reminders(c Config, now time.Time) []Event {
 			}
 			out = append(out, Event{
 				ID: id, Provider: e.Provider, Kind: "Banked expiry reminder",
-				Text: fmt.Sprintf("A publicly announced banked reset expires %s. Check whether you still have it.", e.Expiry.Local().Format("2 Jan 15:04 MST")),
+				Text: fmt.Sprintf("A publicly announced banked reset expires %s. Check whether you still have it.", c.localTime(e.Expiry).Format("2 Jan 15:04 MST")),
 				URL:  e.URL, Date: now.UTC(), Expiry: e.Expiry,
 			})
 			break

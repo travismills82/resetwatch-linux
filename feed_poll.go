@@ -22,6 +22,7 @@ type FeedResult struct {
 	Events    []Event
 	Err       error
 	Unchanged bool
+	Deferred  bool // Retry delay, without a new request to the source.
 	RetryAt   time.Time
 }
 
@@ -142,10 +143,12 @@ func (p *FeedPoller) fetch(ctx context.Context, spec feedSpec, cache feedCache, 
 	result := FeedResult{Name: spec.name}
 	now := p.now().UTC()
 	if now.Before(blockedUntil) && blockedUntil.After(cache.retryAt) {
+		result.Deferred = true
 		result.Err, result.RetryAt = feedHTTPError(http.StatusTooManyRequests), blockedUntil
 		return feedCacheUpdate{result: result, cache: cache}
 	}
 	if now.Before(cache.retryAt) {
+		result.Deferred = true
 		result.Err, result.RetryAt = cache.err, cache.retryAt
 		return feedCacheUpdate{result: result, cache: cache}
 	}

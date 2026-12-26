@@ -62,11 +62,18 @@ func validClock(s string) bool {
 	return err == nil && t.Format("15:04") == s
 }
 
+func (c Config) localTime(t time.Time) time.Time {
+	if c.location != nil {
+		return t.In(c.location)
+	}
+	return t.Local()
+}
+
 func (c Config) quiet(now time.Time) bool {
 	if c.QuietStart == "" || c.QuietStart == c.QuietEnd {
 		return false
 	}
-	local := now.Local().Format("15:04")
+	local := c.localTime(now).Format("15:04")
 	if c.QuietStart < c.QuietEnd {
 		return local >= c.QuietStart && local < c.QuietEnd
 	}
@@ -82,7 +89,7 @@ func (c Config) quietEndAfter(now time.Time) time.Time {
 	if !c.quiet(now) {
 		return time.Time{}
 	}
-	local := now.Local()
+	local := c.localTime(now)
 	clock, _ := time.Parse("15:04", c.QuietEnd)
 	end := time.Date(local.Year(), local.Month(), local.Day(), clock.Hour(), clock.Minute(), 0, 0, local.Location())
 	if !end.After(local) {

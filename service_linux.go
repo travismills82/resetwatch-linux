@@ -1,3 +1,5 @@
+//go:build !android
+
 package main
 
 import (
@@ -324,23 +326,7 @@ func (s *service) runReminders(ctx context.Context, now time.Time) {
 }
 
 func (s *service) retention(now time.Time) {
-	if s.cfg.RetentionDays == 0 {
-		return
-	}
-	cutoff := now.AddDate(0, 0, -s.cfg.RetentionDays)
-	for id, event := range s.state.Events {
-		if !event.Date.IsZero() && event.Date.Before(cutoff) && !event.Expiry.After(now) && id != s.state.Schedule {
-			delete(s.state.Events, id)
-		}
-	}
-	for id, value := range s.state.Seen {
-		if value == "sent" && strings.HasPrefix(id, "expiry:") && len(id) >= len("2006-01-02T15:04:05Z") {
-			at, err := time.Parse(time.RFC3339, id[len(id)-len("2006-01-02T15:04:05Z"):])
-			if err == nil && at.Before(cutoff) {
-				delete(s.state.Seen, id)
-			}
-		}
-	}
+	s.state.retainHistory(s.cfg.RetentionDays, now)
 }
 
 func (s *service) takeMobile(now time.Time) (string, mobileDelivery, Config) {
