@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased
+## v1.1.1
 
-- Build desktop releases with Go 1.27.5 and include the platform screenshots referenced by the packaged guides.
+- Rebuild Linux and Windows packages with [Go 1.27.5](https://go.dev/doc/devel/release#go1.27.5), including the standard library security fixes for HTTP and JSON processing.
+- Keep the desktop release history separate from Android preview tags.
+- Include the Linux, Windows and Android dashboard screenshots in the offline guides. Browse [downloads and setup instructions](https://travismills82.github.io/resetwatch-linux/) on the project website.
+- Find the standalone [Android Preview 3](https://github.com/travismills82/resetwatch-linux/releases/tag/v1.1.0-android.3) in its own prerelease.
 
 ## v1.1.0-android.3
 

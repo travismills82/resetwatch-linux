@@ -16,12 +16,12 @@ GTK4 dynamically for the desktop app. Packages require no Go compiler on
 the target system.
 
 ```sh
-scripts/package.sh v1.1.0 linux-amd64 linux-arm64 windows-amd64 deb appimage headless
-scripts/validate-packages.sh v1.1.0 dist/v1.1.0 \
+scripts/package.sh v1.1.1 linux-amd64 linux-arm64 windows-amd64 deb appimage headless
+scripts/validate-packages.sh v1.1.1 dist/v1.1.1 \
   linux-amd64 linux-arm64 windows-amd64 deb appimage headless
 ```
 
-The local build writes to a new `dist/v1.1.0` directory. Set
+The local build writes to a new `dist/v1.1.1` directory. Set
 `RESETWATCH_DIST_DIR` to choose a different new directory. Pass fewer
 targets to build a subset. Linux architecture selections include portable
 desktop archives. Debian and headless options apply to the selected Linux

@@ -1,5 +1,9 @@
 # Development and validation
 
+This report records the Linux port and desktop v1.1.0 baseline. For the
+maintenance release, see the [v1.1.1 release notes](https://github.com/travismills82/resetwatch-linux/releases/tag/v1.1.1)
+and [CI runs](https://github.com/travismills82/resetwatch-linux/actions/workflows/ci.yml).
+
 ## Baseline
 
 The GitHub fork preserves upstream history. The port was started from

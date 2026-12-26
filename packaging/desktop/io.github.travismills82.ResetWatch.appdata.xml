@@ -12,8 +12,14 @@
     <p>Browse public reset announcements, usage limit changes, and company and model news in a native desktop dashboard.</p>
     <p>Track publicly announced reset times and banked reset expiries. Receive optional desktop alerts and mobile notifications through ntfy.</p>
   </description>
-  <url type="homepage">https://github.com/travismills82/resetwatch-linux</url>
-  <url type="bugtracker">https://github.com/travismills82/resetwatch-linux/issues</url>
+  <url type="homepage">https://travismills82.github.io/resetwatch-linux/</url>
+  <url type="vcs-browser">https://github.com/travismills82/resetwatch-linux</url>
+  <releases>
+    <release version="1.1.1" date="2026-12-26">
+      <description><p>Updates the Go runtime and adds installation guides and dashboard screenshots.</p></description>
+    </release>
+    <release version="1.1.0" date="2026-12-02"/>
+  </releases>
   <launchable type="desktop-id">io.github.travismills82.ResetWatch.desktop</launchable>
   <provides>
     <binary>resetwatch</binary>

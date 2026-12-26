@@ -8,7 +8,7 @@ The project is an MIT-licensed fork of Simon Hirst's [ResetWatch](https://github
 
 ## Download and install
 
-Use the checksum file for your release. [Linux and Windows v1.1.0][release] · [Desktop SHA-256][checksums] · [Android Preview 3][android-preview] · [Android SHA-256][android-checksums]
+Use the checksum file for your release. [Linux and Windows v1.1.1][release] · [Desktop SHA-256][checksums] · [Android Preview 3][android-preview] · [Android SHA-256][android-checksums]
 
 | Platform | Packages |
 | --- | --- |
@@ -21,8 +21,8 @@ Use the checksum file for your release. [Linux and Windows v1.1.0][release] · [
 On AMD64 Ubuntu or Debian, verify and install the package from the directory containing the download and checksum manifest.
 
 ```sh
-grep -F '  ResetWatch-v1.1.0-linux-amd64.deb' SHA256SUMS | sha256sum --check
-sudo apt install ./ResetWatch-v1.1.0-linux-amd64.deb
+grep -F '  ResetWatch-v1.1.1-linux-amd64.deb' SHA256SUMS | sha256sum --check
+sudo apt install ./ResetWatch-v1.1.1-linux-amd64.deb
 ```
 
 APT installs GTK 4.8 or newer and CA certificates. For the AppImage and desktop tarballs, install those dependencies first. The headless tarballs need CA certificates and run without a graphical login. On Windows, extract the ZIP and run `ResetWatch.exe`. [Installation, upgrades, and removal](docs/installation.md)
@@ -84,7 +84,7 @@ For one-time operation, use `systemctl --user start resetwatch` and `systemctl -
 
 The Android app checks the five public feeds directly. It runs independently of a computer, an ntfy subscription or an AI account. Open the bell to enable local alerts and send a test. Tap **Sources** to check the last successful sync. Use **History** to search, filter or export announcements.
 
-The app checks every five minutes while open and requests background checks every 15 minutes by default. Android can delay background work to save power. The preview targets 64-bit ARM and x86 devices running Android 8 or later. It is distributed separately from the v1.1.0 desktop downloads.
+The app checks every five minutes while open and requests background checks every 15 minutes by default. Android can delay background work to save power. The preview targets 64-bit ARM and x86 devices running Android 8 or later. It is distributed separately from the v1.1.1 desktop downloads.
 
 [Build, install and configure Android](docs/android.md) · [Device and emulator results](docs/validation-android.md)
 
@@ -129,16 +129,16 @@ ResetWatch would not be possible without the projects and services that make its
 
 ResetWatch is released under the [MIT Licence](LICENSE).
 
-[release]: https://github.com/travismills82/resetwatch-linux/releases/tag/v1.1.0
-[checksums]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0/SHA256SUMS
-[deb-amd64]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0/ResetWatch-v1.1.0-linux-amd64.deb
-[deb-arm64]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0/ResetWatch-v1.1.0-linux-arm64.deb
-[appimage]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0/ResetWatch-v1.1.0-linux-x86_64.AppImage
-[linux-amd64]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0/ResetWatch-v1.1.0-linux-amd64.tar.gz
-[linux-arm64]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0/ResetWatch-v1.1.0-linux-arm64.tar.gz
-[headless-amd64]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0/ResetWatch-v1.1.0-headless-linux-amd64.tar.gz
-[headless-arm64]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0/ResetWatch-v1.1.0-headless-linux-arm64.tar.gz
-[windows]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0/ResetWatch-v1.1.0-win-x64.zip
+[release]: https://github.com/travismills82/resetwatch-linux/releases/tag/v1.1.1
+[checksums]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.1/SHA256SUMS
+[deb-amd64]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.1/ResetWatch-v1.1.1-linux-amd64.deb
+[deb-arm64]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.1/ResetWatch-v1.1.1-linux-arm64.deb
+[appimage]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.1/ResetWatch-v1.1.1-linux-x86_64.AppImage
+[linux-amd64]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.1/ResetWatch-v1.1.1-linux-amd64.tar.gz
+[linux-arm64]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.1/ResetWatch-v1.1.1-linux-arm64.tar.gz
+[headless-amd64]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.1/ResetWatch-v1.1.1-headless-linux-amd64.tar.gz
+[headless-arm64]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.1/ResetWatch-v1.1.1-headless-linux-arm64.tar.gz
+[windows]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.1/ResetWatch-v1.1.1-win-x64.zip
 [android-preview]: https://github.com/travismills82/resetwatch-linux/releases/tag/v1.1.0-android.3
 [android-apk]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0-android.3/ResetWatch-v1.1.0-android.3-preview.apk
 [android-checksums]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0-android.3/SHA256SUMS

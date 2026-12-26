@@ -3,7 +3,7 @@
 For Android, follow the [Android preview guide](https://travismills82.github.io/resetwatch-linux/android.html). For Linux and
 Windows, choose a package for your CPU from the [downloads page](https://travismills82.github.io/resetwatch-linux/#downloads).
 For an unpublished candidate, use the package directory from the build.
-Get `SHA256SUMS` from the same build. In these examples, replace `v1.1.0`
+Get `SHA256SUMS` from the same build. In these examples, replace `v1.1.1`
 with your build's version and choose `amd64` or `arm64` as appropriate.
 
 ## Verify downloads
@@ -11,17 +11,17 @@ with your build's version and choose `amd64` or `arm64` as appropriate.
 On Linux, verify the artifact you downloaded before opening it.
 
 ```sh
-grep -F '  ResetWatch-v1.1.0-linux-amd64.deb' SHA256SUMS | sha256sum --check
+grep -F '  ResetWatch-v1.1.1-linux-amd64.deb' SHA256SUMS | sha256sum --check
 ```
 
 When you downloaded the complete set, run `sha256sum --check SHA256SUMS`.
-On Windows, run `Get-FileHash .\ResetWatch-v1.1.0-win-x64.zip -Algorithm SHA256`
+On Windows, run `Get-FileHash .\ResetWatch-v1.1.1-win-x64.zip -Algorithm SHA256`
 in PowerShell and compare the hash of that file with `SHA256SUMS`.
 
 ## Ubuntu and Debian
 
 ```sh
-sudo apt install ./ResetWatch-v1.1.0-linux-amd64.deb
+sudo apt install ./ResetWatch-v1.1.1-linux-amd64.deb
 ```
 
 APT installs GTK 4.8 or later and CA certificates as dependencies. Open
@@ -51,8 +51,8 @@ For a graphical session, the image uses the host's GTK4, themes, fonts,
 and desktop integration.
 
 ```sh
-chmod +x ResetWatch-v1.1.0-linux-x86_64.AppImage
-./ResetWatch-v1.1.0-linux-x86_64.AppImage
+chmod +x ResetWatch-v1.1.1-linux-x86_64.AppImage
+./ResetWatch-v1.1.1-linux-x86_64.AppImage
 ```
 
 If FUSE is unavailable, use `--appimage-extract-and-run` or extract the
@@ -72,8 +72,8 @@ Power and desktop integration depend on your graphical session and installed
 services. See the project's validation results for platforms tested.
 
 ```sh
-tar -xzf ResetWatch-v1.1.0-linux-amd64.tar.gz
-./ResetWatch-v1.1.0-linux-amd64/bin/resetwatch
+tar -xzf ResetWatch-v1.1.1-linux-amd64.tar.gz
+./ResetWatch-v1.1.1-linux-amd64/bin/resetwatch
 ```
 
 For a per-user installation of the portable desktop build, install the binary
@@ -81,7 +81,7 @@ and optional launcher. If the session already includes `~/.local/bin` on
 `PATH`, the supplied launcher can find the command.
 
 ```sh
-cd ResetWatch-v1.1.0-linux-amd64
+cd ResetWatch-v1.1.1-linux-amd64
 data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
 install -Dm755 bin/resetwatch "$HOME/.local/bin/resetwatch"
 install -Dm644 share/applications/io.github.travismills82.ResetWatch.desktop \
@@ -100,8 +100,8 @@ The headless build requires a working network connection and the OS certificate
 store. It can send ntfy notifications with no GTK runtime or graphical login.
 
 ```sh
-tar -xzf ResetWatch-v1.1.0-headless-linux-amd64.tar.gz
-cd ResetWatch-v1.1.0-headless-linux-amd64
+tar -xzf ResetWatch-v1.1.1-headless-linux-amd64.tar.gz
+cd ResetWatch-v1.1.1-headless-linux-amd64
 ./bin/resetwatch --version
 ./bin/resetwatch --daemon
 ```

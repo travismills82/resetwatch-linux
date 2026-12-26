@@ -2,7 +2,7 @@
 
 ResetWatch checks [five public feeds](data-sources.md) on your phone using the same Go parser, change detection and reminder rules as the desktop application. The Kotlin interface uses Jetpack Compose. The app has no sign-in, embedded browser, telemetry or dependency on a running desktop.
 
-The APK targets ARM64 and x86-64 with a minimum of Android 8 (API 26). Physical testing used a OnePlus 15 running Android 17. For 16 KB page-size tests, use the Android 16 image. Android 15 and 17 experimental x86-64 images had [documented test failures](validation-android.md#emulator-coverage). There is no Android package on the desktop v1.1.0 release.
+The APK targets ARM64 and x86-64 with a minimum of Android 8 (API 26). Physical testing used a OnePlus 15 running Android 17. For 16 KB page-size tests, use the Android 16 image. Android 15 and 17 experimental x86-64 images had [documented test failures](validation-android.md#emulator-coverage). The APK has its own preview release and checksum, separate from the desktop packages.
 
 ## Install and update
 

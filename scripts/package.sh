@@ -135,7 +135,7 @@ Architecture: $arch
 Installed-Size: $installed_size
 Maintainer: ResetWatch contributors <travismills82@users.noreply.github.com>
 Depends: ca-certificates, libgtk-4-1 (>= 4.8)
-Homepage: https://github.com/travismills82/resetwatch-linux
+Homepage: https://travismills82.github.io/resetwatch-linux/
 Description: Public Codex and Claude announcement monitor
  GTK4 desktop dashboard, native notifications, and optional ntfy push
  notifications. Includes a user service and a diagnostic CLI.
