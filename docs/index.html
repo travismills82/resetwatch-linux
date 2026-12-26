@@ -1,0 +1,152 @@
+---
+layout: default
+landing: true
+title: Reset alerts for Codex and Claude
+---
+{% assign desktop = site.data.releases.desktop %}
+{% assign android = site.data.releases.android %}
+{% assign releases = site.github_home | append: '/releases' %}
+{% assign stable = releases | append: '/download/' | append: desktop %}
+{% assign preview = releases | append: '/download/' | append: android %}
+{% assign package = stable | append: '/ResetWatch-' | append: desktop %}
+<section class="hero" aria-labelledby="headline">
+  <div class="wrap hero-grid">
+    <div class="intro">
+      <a class="release-link" href="{{ releases }}/tag/{{ desktop }}">
+        <span class="signal"></span> {{ desktop }} <span class="divider"></span> Latest desktop release
+        <svg aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+      <h1 id="headline">Reset alerts for<br><em>Codex &amp; Claude</em></h1>
+      <p>Follow public usage resets and model releases. Get reminders before banked resets expire. No AI account or API key required.</p>
+      <div class="buttons">
+        <a class="button primary" href="#downloads"><svg aria-hidden="true"><use href="#download"/></svg><span>Download<span class="long"> ResetWatch</span></span></a>
+        <a class="button secondary" href="#screenshots"><svg aria-hidden="true"><use href="#picture"/></svg>Screenshots</a>
+      </div>
+      <ul class="supports" aria-label="Platforms">
+        <li><a href="#linux"><span class="logo linux"></span>Linux</a></li>
+        <li><a href="#windows"><span class="logo windows"></span>Windows</a></li>
+        <li><a href="#android"><span class="logo android"></span>Android <span class="preview-label">Preview</span></a></li>
+      </ul>
+    </div>
+    <div class="showcase">
+      <div class="dial" aria-hidden="true"></div>
+      <a class="desktop-shot" href="screenshots/linux.html" data-shot="linux" aria-label="Enlarge the Linux dashboard screenshot">
+        <img src="linux-dashboard.png" width="760" height="738" alt="ResetWatch Linux dashboard with reset estimates, banked expirations and five healthy sources" fetchpriority="high">
+      </a>
+      <a class="phone-shot" href="screenshots/android.html" data-shot="android" aria-label="Enlarge the Android dashboard screenshot">
+        <img src="android-dashboard.png" width="900" height="2000" alt="ResetWatch for Android showing reset status and recent announcements" fetchpriority="high">
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section" id="downloads" aria-labelledby="download-title">
+  <div class="heading">
+    <div><h2 id="download-title">Downloads</h2><p>Free and open source under the MIT license.</p></div>
+    <a class="text-link" href="{{ releases }}">All releases <svg aria-hidden="true"><use href="#external"/></svg></a>
+  </div>
+  <div class="platforms">
+    <article class="platform" id="linux">
+      <div class="platform-name">
+        <span class="logo linux"></span><h3>Linux</h3>
+        <a class="version" aria-label="Linux {{ desktop }} release notes" href="{{ releases }}/tag/{{ desktop }}">{{ desktop }}</a>
+      </div>
+      <p>Native GTK 4 desktop for Ubuntu and Debian. Supports Wayland and X11.</p>
+      <a class="button download" href="{{ package }}-linux-amd64.deb"><svg aria-hidden="true"><use href="#download"/></svg>Download .deb <small>AMD64</small></a>
+      <div class="support-links">
+        <a href="installation.html#ubuntu-and-debian">Install guide</a>
+        <a href="{{ stable }}/SHA256SUMS" aria-label="Linux SHA-256 checksums">SHA-256</a>
+      </div>
+    </article>
+    <article class="platform" id="windows">
+      <div class="platform-name">
+        <span class="logo windows"></span><h3>Windows</h3>
+        <a class="version" aria-label="Windows {{ desktop }} release notes" href="{{ releases }}/tag/{{ desktop }}">{{ desktop }}</a>
+      </div>
+      <p>Portable Windows app with system tray alerts. Extract the ZIP and run ResetWatch.exe.</p>
+      <a class="button download" href="{{ package }}-win-x64.zip"><svg aria-hidden="true"><use href="#download"/></svg>Download .zip <small>x64</small></a>
+      <div class="support-links">
+        <a href="installation.html#windows-x64">Install guide</a>
+        <a href="{{ stable }}/SHA256SUMS" aria-label="Windows SHA-256 checksums">SHA-256</a>
+      </div>
+    </article>
+    <article class="platform" id="android">
+      <div class="platform-name">
+        <span class="logo android"></span><h3>Android</h3>
+        <a class="version preview-label" aria-label="Android Preview {{ android | split: '.' | last }} release notes" href="{{ releases }}/tag/{{ android }}">Preview {{ android | split: '.' | last }}</a>
+      </div>
+      <p>Standalone phone app with local alerts. Requires Android 8 or later on ARM64 or x86-64.</p>
+      <a class="button download" href="{{ preview }}/ResetWatch-{{ android }}-preview.apk"><svg aria-hidden="true"><use href="#download"/></svg>Download .apk <small>64-bit</small></a>
+      <div class="support-links">
+        <a href="android.html#install-and-update">Install guide</a>
+        <a href="{{ preview }}/SHA256SUMS" aria-label="Android APK SHA-256 checksum">SHA-256</a>
+      </div>
+    </article>
+  </div>
+  <details class="more" id="linux-packages">
+    <summary>More Linux packages <span>ARM64, AppImage, portable and headless</span><svg aria-hidden="true"><use href="#chevron"/></svg></summary>
+    <div class="builds">
+      <div><a href="installation.html#ubuntu-and-debian">Ubuntu &amp; Debian <small>.deb</small></a>
+        <a aria-label="Download Debian AMD64" href="{{ package }}-linux-amd64.deb">AMD64</a>
+        <a aria-label="Download Debian ARM64" href="{{ package }}-linux-arm64.deb">ARM64</a>
+      </div>
+      <div><a href="installation.html#appimage-for-x86_64">AppImage</a>
+        <a aria-label="Download x86-64 AppImage" href="{{ package }}-linux-x86_64.AppImage">x86-64</a>
+      </div>
+      <div><a href="installation.html#portable-tarball">Portable desktop <small>.tar.gz</small></a>
+        <a aria-label="Download portable Linux AMD64" href="{{ package }}-linux-amd64.tar.gz">AMD64</a>
+        <a aria-label="Download portable Linux ARM64" href="{{ package }}-linux-arm64.tar.gz">ARM64</a>
+      </div>
+      <div><a href="installation.html#headless-operation">Headless service <small>.tar.gz</small></a>
+        <a aria-label="Download headless Linux AMD64" href="{{ stable }}/ResetWatch-{{ desktop }}-headless-linux-amd64.tar.gz">AMD64</a>
+        <a aria-label="Download headless Linux ARM64" href="{{ stable }}/ResetWatch-{{ desktop }}-headless-linux-arm64.tar.gz">ARM64</a>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="gallery section" id="screenshots" aria-labelledby="shots-title">
+  <div class="wrap">
+    <div class="heading">
+      <div><h2 id="shots-title">Screenshots</h2><p>Open a dashboard for a closer look. Times and announcements reflect the day of capture.</p></div>
+    </div>
+    <div class="shots">
+      {% assign shots = site.pages | where: "layout", "screenshot" | sort: "position" %}
+      {% for shot in shots %}
+      <a href="{{ shot.url | relative_url }}" data-shot="{{ shot.platform }}" data-title="{{ shot.title | escape }}">
+        <span class="frame"><img loading="lazy" width="{{ shot.width }}" height="{{ shot.height }}" src="{{ shot.platform }}-dashboard.png" alt="{{ shot.alt | escape }}"></span>
+        <span class="caption">{{ shot.name_label }} <small>{{ shot.variant }}</small><svg aria-hidden="true"><use href="#expand"/></svg></span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <div class="viewer-head">
+    <strong id="viewer-title" aria-live="polite"></strong>
+    <a id="original" href="screenshots/linux.html">Full size <svg aria-hidden="true"><use href="#external"/></svg></a>
+    <button class="icon-button" type="button" aria-label="Close screenshot" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <div class="slide">
+    <button class="icon-button" type="button" aria-label="Previous screenshot"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    <img alt="" src="linux-dashboard.png">
+    <button class="icon-button" type="button" aria-label="Next screenshot"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+  </div>
+</dialog>
+
+<section class="section wrap" id="guides" aria-labelledby="guides-title">
+  <div class="heading"><h2 id="guides-title">Guides</h2></div>
+  <div class="guides">
+    {% for guide in site.data.guides %}{% if guide.summary %}
+    <a href="{{ guide.page }}.html">
+      <svg aria-hidden="true"><use href="#{{ guide.icon }}"/></svg>
+      <div><h3>{{ guide.title | escape }}</h3><p>{{ guide.summary }}</p></div>
+      <svg aria-hidden="true"><use href="#arrow"/></svg>
+    </a>
+    {% endif %}{% endfor %}
+  </div>
+  <div class="developer-links">
+    <strong>For developers</strong>
+    {% for guide in site.data.guides %}{% unless guide.summary %}<a href="{{ guide.page }}.html">{{ guide.title | escape }}</a>{% endunless %}{% endfor %}
+  </div>
+</section>

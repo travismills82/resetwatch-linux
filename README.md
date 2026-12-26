@@ -1,12 +1,14 @@
 # ResetWatch
 
+[Website](https://travismills82.github.io/resetwatch-linux/) · [Screenshots](https://travismills82.github.io/resetwatch-linux/#screenshots) · [Downloads](https://travismills82.github.io/resetwatch-linux/#downloads)
+
 ResetWatch follows public Codex and Claude usage-reset announcements, banked resets, usage-limit changes, and company news. It sends desktop and phone alerts and keeps a local announcement history. Linux uses GTK4 with an optional systemd user service. Windows uses a native Win32 dashboard and tray. The [Android preview](#android-preview) runs the same Go monitor on your phone.
 
 The project is an MIT-licensed fork of Simon Hirst's [ResetWatch](https://github.com/simon-hirst/resetwatch), based on upstream commit [ad15577](https://github.com/simon-hirst/resetwatch/commit/ad15577a6e28fe928ecbd5c15c439d61e2e7c868), version 1.0.2.
 
 ## Download and install
 
-Download ResetWatch v1.1.0 and the matching SHA-256 manifest. [Release notes and all downloads][release] · [SHA256SUMS][checksums]
+Use the checksum file for your release. [Linux and Windows v1.1.0][release] · [Desktop SHA-256][checksums] · [Android Preview 3][android-preview] · [Android SHA-256][android-checksums]
 
 | Platform | Packages |
 | --- | --- |
@@ -14,6 +16,7 @@ Download ResetWatch v1.1.0 and the matching SHA-256 manifest. [Release notes and
 | Portable Linux desktop | [x86_64 AppImage][appimage] · [AMD64 tarball][linux-amd64] · [ARM64 tarball][linux-arm64] |
 | Headless Linux | [AMD64 tarball][headless-amd64] · [ARM64 tarball][headless-arm64] |
 | Windows x64 | [Portable ZIP][windows] |
+| Android 8+ Preview 3 | [Signed APK for ARM64 and x86-64][android-apk] |
 
 On AMD64 Ubuntu or Debian, verify and install the package from the directory containing the download and checksum manifest.
 
@@ -37,6 +40,17 @@ The dashboard labels estimates and unverified reports. Countdowns require explic
 Open Settings for the system, light or dark theme, polling interval, history retention, notification channels, provider filters, quiet hours and expiry reminders. The GTK window works with Wayland or X11. Tray support requires a StatusNotifierItem host, such as KDE Plasma or GNOME with AppIndicator support. If the tray host is unavailable, the dashboard remains accessible through the application launcher.
 
 Start the systemd user service for monitoring independent of the dashboard. The dashboard connects to the running monitor through a private Unix socket. If the dashboard starts first, it can host the monitor until the standalone service takes over.
+
+## Windows desktop
+
+Extract the [portable ZIP][windows] and start `ResetWatch.exe`. Use the dashboard to filter announcements, read the selected item and open its original source. Closing the dashboard keeps the monitor in the system tray.
+
+<details>
+<summary>View the Windows dashboard</summary>
+
+![ResetWatch on Windows with public reset history and a selected announcement](docs/windows-dashboard.png)
+
+</details>
 
 ## Linux command line
 
@@ -63,6 +77,8 @@ journalctl --user -u resetwatch
 For one-time operation, use `systemctl --user start resetwatch` and `systemctl --user stop resetwatch`. Use `systemctl --user restart resetwatch` to restart, or `systemctl --user reload resetwatch` after manual configuration edits. See [headless installation](docs/installation.md#headless-operation) for the unit and optional lingering.
 
 ## Android preview
+
+[Download the signed APK][android-apk] · [Preview notes and known limitations][android-preview] · [SHA-256][android-checksums]
 
 <img src="docs/android-dashboard.png" width="310" alt="ResetWatch on Android showing a tracker estimate, banked expirations and feed status">
 
@@ -123,3 +139,6 @@ ResetWatch is released under the [MIT Licence](LICENSE).
 [headless-amd64]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0/ResetWatch-v1.1.0-headless-linux-amd64.tar.gz
 [headless-arm64]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0/ResetWatch-v1.1.0-headless-linux-arm64.tar.gz
 [windows]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0/ResetWatch-v1.1.0-win-x64.zip
+[android-preview]: https://github.com/travismills82/resetwatch-linux/releases/tag/v1.1.0-android.3
+[android-apk]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0-android.3/ResetWatch-v1.1.0-android.3-preview.apk
+[android-checksums]: https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0-android.3/SHA256SUMS

@@ -1,7 +1,7 @@
 # Install ResetWatch
 
-Download a package for your operating system and CPU from the project's
-[GitHub Releases](https://github.com/travismills82/resetwatch-linux/releases).
+For Android, follow the [Android preview guide](https://travismills82.github.io/resetwatch-linux/android.html). For Linux and
+Windows, choose a package for your CPU from the [downloads page](https://travismills82.github.io/resetwatch-linux/#downloads).
 For an unpublished candidate, use the package directory from the build.
 Get `SHA256SUMS` from the same build. In these examples, replace `v1.1.0`
 with your build's version and choose `amd64` or `arm64` as appropriate.

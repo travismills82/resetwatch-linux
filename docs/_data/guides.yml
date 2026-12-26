@@ -1,0 +1,24 @@
+- page: installation
+  title: Installation
+  summary: Install, update or remove ResetWatch on Linux and Windows.
+  icon: package
+- page: android
+  title: Android preview
+  summary: Verify the APK, allow alerts and choose a background interval.
+  icon: phone
+- page: configuration
+  title: Notifications & settings
+  summary: Set up quiet hours, expiry reminders and phone alerts with ntfy.
+  icon: bell
+- page: data-sources
+  title: Public data sources
+  summary: See where announcements come from and how estimates work.
+  icon: globe
+- page: releasing
+  title: Build & release
+- page: validation
+  title: Desktop validation
+- page: validation-android
+  title: Android validation
+- page: windows-smoke-test
+  title: Windows test checklist

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  {% assign home = '/' | relative_url %}
+  {% assign description = page.description | default: site.description %}
+  {% capture title %}{{ page.title | escape }} · {{ site.title }}{% endcapture %}
+  <title>{{ title }}</title>
+  <meta name="description" content="{{ description | escape }}">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ description | escape }}">
+  {% assign social_image = page.platform | default: 'linux' | append: '-dashboard.png' | prepend: '/' %}
+  <meta property="og:image" content="{{ social_image | absolute_url }}">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="{{ '/assets/resetwatch.png' | relative_url }}" type="image/png">
+  <link rel="preload" as="font" type="font/woff2" href="{{ '/assets/fonts/geist-latin.woff2' | relative_url }}" crossorigin>
+  <script>
+    (() => {
+      const html = document.documentElement;
+      let preference;
+      try { preference = localStorage.getItem('resetwatch-theme'); } catch {}
+      if (preference === 'dark' || preference === 'light') {
+        html.dataset.theme = preference;
+        html.dataset.manual = 'true';
+      } else {
+        html.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+  <script defer src="{{ '/assets/site.js' | relative_url }}"></script>
+</head>
+<body>
+  {% include symbols.html %}
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap bar">
+      <a class="brand" href="{{ home }}"><img src="{{ '/assets/resetwatch.png' | relative_url }}" width="38" height="38" alt="">ResetWatch</a>
+      <nav id="navigation" aria-label="Main">
+        <a href="{{ home }}#downloads">Downloads</a>
+        <a href="{{ home }}#screenshots">Screenshots</a>
+        <a href="{{ home }}#guides">Guides</a>
+      </nav>
+      <div class="actions">
+        <button id="theme" type="button" class="icon-button" hidden aria-label="Switch theme">
+          <svg class="sun" aria-hidden="true"><use href="#sun"/></svg>
+          <svg class="moon" aria-hidden="true"><use href="#moon"/></svg>
+        </button>
+        <a class="repo" href="{{ site.github_home }}" aria-label="ResetWatch on GitHub">
+          <span class="logo github" aria-hidden="true"></span>
+          <span>GitHub</span><svg aria-hidden="true"><use href="#external"/></svg>
+        </a>
+        <button id="menu-toggle" type="button" class="icon-button" hidden aria-controls="navigation" aria-expanded="false" aria-label="Navigation menu">
+          <svg aria-hidden="true"><use href="#menu"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    {% if page.landing or page.layout == 'screenshot' %}
+      {{ content }}
+    {% else %}
+      <div class="wrap reader">
+        <aside>
+          <nav aria-label="Documentation">
+            {% for guide in site.data.guides %}
+              {% if forloop.first %}<strong>Using ResetWatch</strong>{% endif %}
+              {% if guide.page == 'releasing' %}<strong>Development</strong>{% endif %}
+              {% assign address = guide.page | append: '.html' | prepend: '/' %}
+              <a href="{{ address | relative_url }}"{% if page.url == address %} aria-current="page"{% endif %}>{{ guide.title | escape }}</a>
+            {% endfor %}
+          </nav>
+        </aside>
+        <article>
+          <a class="back" href="{{ home }}#guides"><svg aria-hidden="true"><use href="#arrow"/></svg>All guides</a>
+          {{ content }}
+        </article>
+      </div>
+    {% endif %}
+  </main>
+  <footer>
+    <div class="wrap">
+      <div class="foot-row">
+        <a class="brand" href="{{ home }}"><img src="{{ '/assets/resetwatch.png' | relative_url }}" width="30" height="30" alt="">ResetWatch</a>
+        <nav aria-label="Project">
+          <a href="{{ site.github_home }}/releases">All releases</a>
+          <a href="{{ site.github_home }}/blob/main/CONTRIBUTING.md">Contributing</a>
+          <a href="{{ site.github_home }}/blob/main/SECURITY.md">Privacy &amp; security</a>
+          <a href="{{ site.github_home }}/blob/main/LICENSE">MIT license</a>
+        </nav>
+      </div>
+      <div class="fine-print">
+        <p>Based on <a href="https://github.com/simon-hirst/resetwatch">Simon Hirst’s ResetWatch</a>. Independent of OpenAI and Anthropic.</p>
+        <a href="{{ '/assets/credits.txt' | relative_url }}">Site credits</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

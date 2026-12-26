@@ -6,7 +6,7 @@ The APK targets ARM64 and x86-64 with a minimum of Android 8 (API 26). Physical 
 
 ## Install and update
 
-1. Obtain the signed preview APK and its SHA-256 manifest from a trusted build. Check the digest before installation.
+1. Download [the signed Preview 3 APK](https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0-android.3/ResetWatch-v1.1.0-android.3-preview.apk) and its [SHA-256 manifest](https://github.com/travismills82/resetwatch-linux/releases/download/v1.1.0-android.3/SHA256SUMS). Compare the digest with the [release notes](https://github.com/travismills82/resetwatch-linux/releases/tag/v1.1.0-android.3) before installation.
 2. Open the APK on your phone and review Android’s installation prompt. If Android requests permission to install apps from this source, you can revoke it again after installation.
 3. Launch **ResetWatch**. The initial download fills History quietly. Open **Sources** for the status of each feed.
 4. Tap the bell, choose **Enable notifications**, and allow Android notifications. Tap **Send test**. This posts locally without sending a message to ntfy. The Android settings link controls channel sound, vibration and visibility.

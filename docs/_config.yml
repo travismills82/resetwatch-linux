@@ -1,0 +1,13 @@
+title: ResetWatch
+description: "Follow public Codex and Claude reset announcements, banked reset expirations and model news on Linux, Windows and Android."
+url: https://travismills82.github.io
+baseurl: /resetwatch-linux
+repository: travismills82/resetwatch-linux
+github_home: https://github.com/travismills82/resetwatch-linux
+lang: en
+defaults:
+  - scope:
+      path: ""
+      type: pages
+    values:
+      layout: default
