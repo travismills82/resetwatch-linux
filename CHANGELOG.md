@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Add a standalone Android preview with a Kotlin dashboard, native Android alerts and a shared Go monitor for ARM64 and x86-64 devices.
+- Save feed validators, retry deadlines and the last successful background check across Android process restarts.
+- Add phone search, provider and event filters, local-time schedules, quiet hours, expiry reminders, automatic theme selection, and JSON and CSV export.
+- Import older announcements quietly when expanding the Android history window, including after a network failure.
+
 ## v1.1.0
 
 - Add the native GTK4 Linux dashboard, StatusNotifierItem tray and freedesktop notifications.

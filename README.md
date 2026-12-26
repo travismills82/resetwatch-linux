@@ -1,6 +1,6 @@
 # ResetWatch
 
-ResetWatch follows public Codex and Claude usage-reset announcements, banked resets, usage-limit changes, and company news. It sends desktop and phone alerts and keeps a local announcement history. The Linux application uses GTK4 and can share a single monitor with a systemd user service. The Windows application uses the native Win32 dashboard and tray.
+ResetWatch follows public Codex and Claude usage-reset announcements, banked resets, usage-limit changes, and company news. It sends desktop and phone alerts and keeps a local announcement history. Linux uses GTK4 with an optional systemd user service. Windows uses a native Win32 dashboard and tray. The [Android preview](#android-preview) runs the same Go monitor on your phone.
 
 The project is an MIT-licensed fork of Simon Hirst's [ResetWatch](https://github.com/simon-hirst/resetwatch), based on upstream commit [ad15577](https://github.com/simon-hirst/resetwatch/commit/ad15577a6e28fe928ecbd5c15c439d61e2e7c868), version 1.0.2.
 
@@ -62,9 +62,19 @@ journalctl --user -u resetwatch
 
 For one-time operation, use `systemctl --user start resetwatch` and `systemctl --user stop resetwatch`. Use `systemctl --user restart resetwatch` to restart, or `systemctl --user reload resetwatch` after manual configuration edits. See [headless installation](docs/installation.md#headless-operation) for the unit and optional lingering.
 
-## Phone alerts
+## Android preview
 
-Install ntfy on your phone. In ResetWatch Settings, enable mobile notifications and enter your ntfy server and topic. Subscribe to the same server and topic on the phone, save your ResetWatch settings, and send a test. For headless setup, private topics, and authenticated self-hosting, see the configuration guide. [ntfy for Android and iOS](https://ntfy.sh/) · [Configuration and ntfy setup](docs/configuration.md)
+<img src="docs/android-dashboard.png" width="310" alt="ResetWatch on Android showing a tracker estimate, banked expirations and feed status">
+
+The Android app checks the five public feeds directly. It runs independently of a computer, an ntfy subscription or an AI account. Open the bell to enable local alerts and send a test. Tap **Sources** to check the last successful sync. Use **History** to search, filter or export announcements.
+
+The app checks every five minutes while open and requests background checks every 15 minutes by default. Android can delay background work to save power. The preview targets 64-bit ARM and x86 devices running Android 8 or later. It is distributed separately from the v1.1.0 desktop downloads.
+
+[Build, install and configure Android](docs/android.md) · [Device and emulator results](docs/validation-android.md)
+
+## Phone alerts from a desktop or server
+
+Install ntfy on your phone. In desktop ResetWatch Settings, enable mobile notifications and enter your ntfy server and topic. Subscribe to the same server and topic on the phone, save your ResetWatch settings, and send a test. Using both ntfy and the standalone Android app can produce two alerts for the same event. [ntfy for Android and iOS](https://ntfy.sh/) · [Configuration and ntfy setup](docs/configuration.md)
 
 ## Build from source
 
